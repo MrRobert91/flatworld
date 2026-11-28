@@ -79,8 +79,11 @@ Mismas mecánicas, capítulos y texto. Además:
 - **Zona segura del móvil:** en Android (pantalla completa inmersiva) los botones, la palanca, el HUD, el texto
   y el inventario se apartan de la muesca, las esquinas redondeadas y la barra de gestos. En escritorio se
   simula con `--safe=izq,arr,der,abj` (en puntos).
-- **Tipografía:** todo el texto corrido (personajes, narrador, voces interiores, respuestas, avisos y paneles)
-  va en la misma letra y al mismo cuerpo.
+- **Tipografía:** una sola familia en todo el juego, Cormorant Garamond, con sus variantes (redonda, cursiva,
+  negrita y versalitas reales con `smcp`), también en los rótulos del mapa y en la mesa del lector. Cada función
+  tiene un cuerpo (`UIRoot`): texto corrido `BODY` (22; 20 en pantallas pequeñas), texto secundario `FS_SMALL`
+  (18), rótulos en versalitas `FS_LABEL` (14, siempre en mayúsculas), botones `FS_BTN` (15) y cabeceras
+  `FS_HEAD` (30). Un tema de ventana evita que ningún control caiga en la letra de sistema.
 - **Vista 1D en la GPU:** el trazado de rayos de «el ojo» es un sombreador, no un bucle por fotograma.
 
 ## Aspecto: el cuaderno de dibujo técnico
@@ -236,5 +239,5 @@ raíles de cámara (órbita y plano con franjas).
 El autómata salta a los objetivos y elige al azar; no prueba los minijuegos que piden entrada manual
 (palpar un ángulo, la lección del nieto, la primera pregunta del juicio).
 
-Las fuentes (IM Fell English, Cormorant Garamond) se distribuyen bajo SIL OFL; las licencias están en
+La fuente (Cormorant Garamond, la única del juego) se distribuye bajo SIL OFL; la licencia está en
 `assets/fonts/`.

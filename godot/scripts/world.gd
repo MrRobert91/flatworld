@@ -14,8 +14,8 @@ const PAL := {
 }
 const FLAT_SH := preload("res://shaders/flat.gdshader")
 const GROUND_SH := preload("res://shaders/ground.gdshader")
-const F_CAPS := preload("res://assets/fonts/IMFeENsc28P.ttf")
-const F_FELL_IT := preload("res://assets/fonts/IMFeENit28P.ttf")
+const F_SERIF := preload("res://assets/fonts/CormorantGaramond.ttf")
+const F_SERIF_IT := preload("res://assets/fonts/CormorantGaramond-Italic.ttf")
 
 var cam: Camera3D
 var figs: Node3D
@@ -79,7 +79,9 @@ var listener: AudioListener3D   # el oído del Cuadrado, no la cámara (S-07)
 const COL := 0.5          # anchura de columna de lluvia
 
 func _init() -> void:
-	_caps = FontVariation.new(); _caps.base_font = F_CAPS; _caps.spacing_glyph = 3
+	_caps = FontVariation.new(); _caps.base_font = F_SERIF; _caps.spacing_glyph = 3
+	var ts := TextServerManager.get_primary_interface()
+	_caps.variation_opentype = {ts.name_to_tag("wght"): 650}; _caps.opentype_features = {ts.name_to_tag("smcp"): 1}
 	cam = Camera3D.new(); cam.fov = 30; cam.near = 0.05; cam.far = 900; add_child(cam); cam.current = true
 	ground = MeshInstance3D.new()
 	var pm := PlaneMesh.new(); pm.size = Vector2(1, 1); ground.mesh = pm
@@ -262,7 +264,7 @@ func _roof(c: int, lo: float, hi: float) -> void:
 
 func text_plane(text: String, x: float, y: float, size: float, rot: float, alpha: float, italic: bool) -> Label3D:
 	var l := Label3D.new()
-	l.text = text; l.font = F_FELL_IT if italic else _caps; l.font_size = 40
+	l.text = text; l.font = F_SERIF_IT if italic else _caps; l.font_size = 40
 	l.pixel_size = size * (64.0 / 96.0) / 40.0
 	l.modulate = Color(pal.edge, clampf(alpha * 1.5, 0.0, 0.95)); l.shaded = false; l.double_sided = true
 	l.outline_size = 14; l.outline_modulate = Color(pal.fill, 0.9); l.outline_render_priority = -4
