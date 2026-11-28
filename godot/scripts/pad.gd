@@ -21,12 +21,20 @@ func held(b: String) -> bool:
 func _g() -> Game:
 	return App.g
 
+# los controles se ven exactamente cuando el juego deja moverse (o un minijuego los pide): lo mismo
+# que comprueba Game.move_player, para que la palanca nunca falte cuando el teclado sí movería
 func controls_on() -> bool:
 	var g := _g()
 	if g == null or not g.running or g.player == null or ui.modal(): return false
-	if ui.choosing or ui.picking: return false
+	if ui.choosing or ui.picking or ui._title_on: return false
 	if g.need_stick or g.need_act != "": return true
-	return not ui.dlg_open and not g.busy
+	return not g.busy and not g.locked
+
+# la palanca: sólo cuando sirve (andar, o un minijuego que la pide)
+func stick_on() -> bool:
+	var g := _g()
+	if not controls_on(): return false
+	return g.need_stick or (not g.busy and not g.locked)
 
 func free_mode() -> bool:
 	return _g() != null and _g().world.cam_mode == "free"
@@ -90,7 +98,7 @@ func _down(id: int, pos: Vector2) -> void:
 		return
 	var role := "tap"
 	if controls_on():
-		if ui.touch and _stick_id == -99 and pos.x < ui.size.x * 0.5 and pos.y > 70.0:
+		if ui.touch and _stick_id == -99 and stick_on() and pos.x < ui.size.x * 0.5 and pos.y > 70.0:
 			role = "stick"; _stick_id = id; _origin = pos; stick = Vector2.ZERO
 		elif free_mode(): role = "look"
 	_ptrs[id] = {start = pos, pos = pos, t = Time.get_ticks_msec(), moved = false, role = role}
@@ -132,9 +140,20 @@ func _up(id: int, pos: Vector2) -> void:
 		ui.advance()
 
 func _process(_dt: float) -> void:
-	# si los controles se ocultan con un dedo puesto, se suelta todo
-	if _stick_id != -99 and not controls_on():
+	# si los controles se ocultan con un dedo puesto, se suelta todo (y ese dedo ya no mueve nada)
+	if _stick_id != -99 and not stick_on():
+		if _ptrs.has(_stick_id): _ptrs[_stick_id].role = "tap"; _ptrs[_stick_id].moved = true
 		_stick_id = -99; stick = Vector2.ZERO
+	# y al revés: si el dedo ya estaba apoyado a la izquierda (el toque que cerró el último texto, el
+	# rótulo de un capítulo nuevo), en cuanto se puede andar ese dedo pasa a ser la palanca
+	if _stick_id == -99 and ui.touch and stick_on():
+		for id in _ptrs:
+			var q: Dictionary = _ptrs[id]
+			if q.role == "tap" and q.pos.x < ui.size.x * 0.5 and q.pos.y > 70.0:
+				q.role = "stick"; q.moved = true; _stick_id = id; _origin = q.pos; stick = Vector2.ZERO
+				break
+	# durante un fundido, los controles se funden con la escena
+	modulate.a = 1.0 - clampf(ui.fade_r.color.a, 0.0, 1.0) if ui.fade_r.visible else 1.0
 	queue_redraw()
 
 # botón de papel: sombra, relleno y filete de tinta
@@ -189,7 +208,7 @@ func _draw() -> void:
 				_circle(c, r, App.INK, on)
 				var s := -1.0 if k == "up" else 1.0
 				draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -6 * s), c + Vector2(12, -6 * s), c + Vector2(0, 10 * s)]), App.INK)
-	if ui.touch and controls_on():
+	if ui.touch and stick_on():
 		var c := _origin if _stick_id != -99 else Vector2(100, ui.size.y - 100)
 		var act := _stick_id != -99
 		draw_circle(c, R, Color(App.CARD, 0.55 if act else 0.30))

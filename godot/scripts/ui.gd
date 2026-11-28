@@ -147,6 +147,11 @@ var tally_l: Label        # las muescas del sargento (C3-02)
 var split: SubViewportContainer   # plano partido: la lámina bajo la línea (C3-03)
 var split_cam: Camera3D
 
+const BODY := 22          # cuerpo del texto corrido en pantallas normales
+
+func body_fs() -> int:
+	return 20 if compact or size.x < 640 else BODY
+
 # ---------- construcción ----------
 func _init() -> void:
 	layer = 5
@@ -164,7 +169,7 @@ func _ready() -> void:
 	pad = Pad.new(); pad.ui = self; _full(pad); add_child(pad)
 	note_box = PanelContainer.new(); note_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; note_box.visible = false
 	note_box.add_theme_stylebox_override("panel", _card(Color(App.CARD, 0.93), 18, 8, 1, 0)); add_child(note_box)
-	note_l = _rich(20, App.INK, F_FELL_IT, F_FELL); note_box.add_child(note_l)
+	note_l = _rich(BODY, App.INK, serif_it, serif); note_box.add_child(note_l)
 	toasts = VBoxContainer.new(); toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toasts.add_theme_constant_override("separation", 6); add_child(toasts)
 	fade_r = ColorRect.new(); fade_r.color = Color("e6dec8"); fade_r.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(fade_r); add_child(fade_r)
@@ -186,6 +191,8 @@ func _ready() -> void:
 	black = ColorRect.new(); black.color = Color("0b0d10"); black.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(black); black.visible = false
 	add_child(black); move_child(black, dock_margin.get_index())
 	tally_l = _lbl("", caps, 15, App.INK); tally_l.visible = false; hud.add_child(tally_l)
+	# los controles en pantalla nunca quedan debajo del diálogo, de la venda (palpar) ni del negro
+	move_child(pad, title_box.get_index() - 1)
 	split = SubViewportContainer.new(); split.stretch = true; split.visible = false; split.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sv := SubViewport.new(); sv.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE; split.add_child(sv)
 	split_cam = Camera3D.new(); split_cam.fov = 30; split_cam.far = 400; sv.add_child(split_cam)
@@ -350,7 +357,7 @@ func _build_hud() -> void:
 	compass = Compass.new(); compass.ui = self; compass.size = Vector2(46, 46); compass.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(compass)
 	prompt_box = PanelContainer.new(); prompt_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt_box.add_theme_stylebox_override("panel", _card(App.CARD, 18, 7, 2, 8)); prompt_box.visible = false
-	prompt_l = _rich(20, App.INK); prompt_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	prompt_l = _rich(BODY, App.INK); prompt_l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	prompt_box.add_child(prompt_l); hud.add_child(prompt_box)
 	bearing_l = Bearing.new(); bearing_l.visible = false; bearing_l.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(bearing_l)
 	eye_hint = _lbl("VISTA DEL PLANO", caps, 13, App.SOFT); eye_hint.visible = false
@@ -368,7 +375,7 @@ func _build_dock() -> void:
 	pick.visible = false; dock.add_child(pick)
 	var pv := VBoxContainer.new(); pv.add_theme_constant_override("separation", 6); pick.add_child(pv)
 	pick_title = _lbl("", caps, 14, App.ACC); pick_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pv.add_child(pick_title)
-	pick_text = _rich(20, App.INK, serif_it, serif); pick_text.text = ""; pv.add_child(pick_text)
+	pick_text = _rich(BODY, App.INK, serif_it, serif); pick_text.text = ""; pv.add_child(pick_text)
 	pick_opts = HFlowContainer.new(); pick_opts.alignment = FlowContainer.ALIGNMENT_CENTER
 	pick_opts.add_theme_constant_override("h_separation", 8); pick_opts.add_theme_constant_override("v_separation", 8); pv.add_child(pick_opts)
 	# bloque de diálogo
@@ -379,7 +386,7 @@ func _build_dock() -> void:
 	dlg_head = HBoxContainer.new(); dlg_head.mouse_filter = Control.MOUSE_FILTER_IGNORE; dlg_head.add_theme_constant_override("separation", 8); dv.add_child(dlg_head)
 	dlg_icon = PolyIcon.new(); dlg_icon.custom_minimum_size = Vector2(20, 20); dlg_icon.mid = true; dlg_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE; dlg_head.add_child(dlg_icon)
 	dlg_who = _lbl("", caps, 14, App.SOFT); dlg_head.add_child(dlg_who)
-	dlg_text = _rich(23, App.INK); dv.add_child(dlg_text)
+	dlg_text = _rich(BODY, App.INK); dv.add_child(dlg_text)
 	dlg_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING   # el texto ya está compuesto: nada salta al escribirse
 	# las respuestas van en un contenedor con desplazamiento: si no caben, se desliza, nunca se cortan
 	dlg_scroll = ScrollContainer.new(); dlg_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -396,7 +403,7 @@ func _build_info() -> void:
 	info.visible = false; add_child(info)
 	var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 2); info.add_child(v)
 	info_title = _lbl("", caps, 13, App.ACC); info_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(info_title)
-	info_text = _rich(19, App.INK, serif_it, serif); v.add_child(info_text)
+	info_text = _rich(BODY, App.INK, serif_it, serif); v.add_child(info_text)
 
 func _build_slate() -> void:
 	slate_box = PanelContainer.new(); slate_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -521,7 +528,7 @@ func _layout() -> void:
 	eye_hint.size.x = size.x - 150; eye_hint.position = Vector2(75, 16)
 	var side := 14.0
 	# la palanca sólo ocupa los lados cuando se puede andar; en una conversación el bloque usa el ancho
-	if touch and not port and not dlg_open and not picking: side = 168.0
+	if _pad_on and not port: side = 168.0
 	var w := clampf(size.x - side * 2.0, 280.0, 780.0)
 	var pw := minf(size.x - 24.0, 860.0)
 	var ml := 12.0
@@ -530,8 +537,10 @@ func _layout() -> void:
 		ml = 24.0 + _slate_w + 24.0
 		w = size.x - ml - 12.0; pw = w
 	dlg.custom_minimum_size.x = w; pick.custom_minimum_size.x = pw
-	var fs := 21 if compact or narrow else 23
-	for k in ["normal_font_size", "italics_font_size"]: dlg_text.add_theme_font_size_override(k, fs)
+	# un solo cuerpo de letra para todo el texto corrido (diálogo, narrador, respuestas, avisos, paneles)
+	var fs := body_fs()
+	for r in [dlg_text, note_l, info_text, pick_text, prompt_l]:
+		for k in ["normal_font_size", "italics_font_size", "bold_font_size"]: r.add_theme_font_size_override(k, fs)
 	dock_margin.add_theme_constant_override("margin_left", int(ml)); dock_margin.add_theme_constant_override("margin_right", 12)
 	_dock_bottom()
 	info.custom_minimum_size.x = minf(size.x - 40.0, 600.0)
@@ -614,7 +623,7 @@ func _menu_bw() -> float:
 
 func _dock_bottom() -> void:
 	var b := 12.0
-	if touch and port and not dlg_open and not picking: b = 190.0
+	if _pad_on and port: b = 190.0
 	dock_margin.add_theme_constant_override("margin_bottom", int(b))
 
 func _top_y() -> float:
@@ -623,8 +632,12 @@ func _top_y() -> float:
 	if hud.visible: y = maxf(y, hud_card.position.y + hud_card.size.y + 8)
 	return y
 
+var _pad_on := false      # los controles táctiles están a la vista: el texto les deja sitio
+
 func _process(dt: float) -> void:
 	tick.emit(dt)
+	var po := touch and pad != null and pad.controls_on()
+	if po != _pad_on: _pad_on = po; _layout()
 	if fade_r.color.a != _fade_to:
 		fade_r.color.a = move_toward(fade_r.color.a, _fade_to, dt * _fade_sp)
 	fade_r.visible = fade_r.color.a > 0.001
@@ -649,6 +662,9 @@ func _process(dt: float) -> void:
 		var mid := (_eye_h if _eye_h > 0.0 else size.y) * 0.5
 		if App.g != null and App.g.world != null and App.g.world.eye_t > 0.5 and info.position.y + info.size.y > mid - 34.0:
 			info.position.y = mid + 40.0
+		# con la venda en una pantalla baja, el panel va abajo: el círculo que se palpa queda libre
+		elif blind.visible and compact:
+			info.position.y = size.y - info.size.y - 12.0
 		else: ty += info.size.y + 8
 	if note_box.visible:
 		note_box.reset_size(); note_box.position = Vector2((size.x - note_box.size.x) / 2.0, ty)
@@ -704,6 +720,16 @@ func blindfold(on: bool) -> void:
 	var tw := create_tween(); var m := blind.material as ShaderMaterial
 	tw.tween_method(func(v): m.set_shader_parameter("alpha", v), 0.0 if on else 1.0, 1.0 if on else 0.0, 0.6)
 	if not on: tw.tween_callback(func(): blind.visible = false)
+
+# al empezar un capítulo no queda nada del anterior: ni un bloque de diálogo abierto (que ocultaba la palanca
+# táctil), ni paneles, pizarras, venda o negro
+func reset_scene() -> void:
+	close_dlg(); panel_info(null); note_box.visible = false; _note_t = 0.0
+	if slate_box.visible: slate(false)
+	blind.visible = false; black.visible = false; tally_l.visible = false; caption_l.visible = false
+	split.visible = false
+	if App.g != null: App.g.force_world = false
+	choosing = false; picking = false; pick.visible = false; _n_opts = 0; _sel = -1
 
 func blackout(on: bool, sec := 0.6) -> void:
 	if auto: return
@@ -890,8 +916,9 @@ func _show_block(who: String, text: String, cont := false) -> void:
 	var body := fmt(text)
 	var tc := App.INK
 	if cls == "narr":
+		# el narrador va en la misma letra (cursiva) y al mismo cuerpo que los demás: nada salta de tamaño
 		body = "[center]" + fmt(text, "color=" + App.HEX_ACC) + "[/center]"; tc = Color("2a3540")
-		dlg_text.add_theme_font_override("normal_font", F_FELL_IT)
+		dlg_text.add_theme_font_override("normal_font", serif_it)
 	elif cls == "inner":
 		body = fmt(text, "color=#17212b"); tc = col
 		dlg_text.add_theme_font_override("normal_font", serif_it)
@@ -966,8 +993,7 @@ func _more(on: bool) -> void:
 # Un parlamento largo se parte en páginas breves (por frases, y si hace falta por incisos o palabras)
 # que siempre caben en pantalla, sea cual sea el tamaño de letra.
 func _dlg_font(cls: String) -> Font:
-	if cls == "narr": return F_FELL_IT
-	if cls == "inner": return serif_it
+	if cls == "narr" or cls == "inner": return serif_it
 	return serif
 
 func _text_h(t: String, cls: String) -> float:
@@ -1320,7 +1346,7 @@ func show_doc(title_text: String, paras: Array) -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); card.add_child(v)
 	var h := _lbl(T(title_text), F_FELL, 30, App.INK); h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.custom_minimum_size.x = minf(size.x - 100, 680); v.add_child(h)
 	for p in paras:
-		var r := _rich(20, App.INK); r.text = fmt(T(p)); r.custom_minimum_size.x = minf(size.x - 100, 680); v.add_child(r)
+		var r := _rich(body_fs(), App.INK); r.text = fmt(T(p)); r.custom_minimum_size.x = minf(size.x - 100, 680); v.add_child(r)
 	var b := _btn(T("Volver"), "primary", 15, 46); b.pressed.connect(func(): Snd.sfx("ui"); doc_closed.emit()); v.add_child(b)
 	b.grab_focus()
 	await doc_closed
@@ -1372,9 +1398,9 @@ func _j_text(sec: String, head: String, paras: Array, missing := "") -> void:
 	if head != "":
 		var h := _lbl(head, F_FELL, 30, App.INK); h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; j_body.add_child(h)
 	for p in paras:
-		var r := _rich(21, App.INK); r.text = fmt(Glyphs.fill(p)); r.add_theme_constant_override("line_separation", 6); j_body.add_child(r)
+		var r := _rich(body_fs(), App.INK); r.text = fmt(Glyphs.fill(p)); r.add_theme_constant_override("line_separation", 6); j_body.add_child(r)
 	if missing != "":
-		var r := _rich(20, App.SOFT, serif_it); r.text = missing; j_body.add_child(r)
+		var r := _rich(body_fs(), App.SOFT, serif_it); r.text = missing; j_body.add_child(r)
 
 func j_tab(tab: String) -> void:
 	_tab = tab
@@ -1531,10 +1557,10 @@ func _j_history() -> void:
 	var info_l := _lbl(T("%d intervenciones") % history.size(), serif_it, 16, App.SOFT); j_list.add_child(info_l)
 	j_body.add_child(_lbl(T("HISTORIAL"), caps, 12, App.ACC))
 	if history.is_empty():
-		var r := _rich(20, App.SOFT, serif_it); r.text = T("Aún no ha hablado nadie."); j_body.add_child(r); return
+		var r := _rich(body_fs(), App.SOFT, serif_it); r.text = T("Aún no ha hablado nadie."); j_body.add_child(r); return
 	for h in history.slice(maxi(0, history.size() - HISTORY_MAX)):
 		var sp := _speaker(h.who)
-		var r := _rich(19, App.INK)
+		var r := _rich(body_fs(), App.INK); r.add_theme_font_size_override("bold_font_size", 14)
 		var nm: String = sp.get("name", "")
 		var col := App.inked(Color(sp.color), 0.46).to_html(false) if sp.has("color") else "4a5761"
 		var body := fmt(h.text)
@@ -1653,7 +1679,7 @@ class ChoiceRow extends PanelContainer:
 		mouse_default_cursor_shape = Control.CURSOR_ARROW if lock else Control.CURSOR_POINTING_HAND
 		var e := StyleBoxEmpty.new(); e.content_margin_left = 40; e.content_margin_right = 10; e.content_margin_top = 9; e.content_margin_bottom = 9
 		add_theme_stylebox_override("panel", e)
-		var r := ui._rich(20 if ui.compact else 21, App.FAINT if lock else App.INK)
+		var r := ui._rich(ui.body_fs(), App.FAINT if lock else App.INK)
 		r.add_theme_font_size_override("bold_font_size", 12)
 		r.text = bb; add_child(r)
 		custom_minimum_size.y = 46 if ui.compact else 50

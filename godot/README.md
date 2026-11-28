@@ -71,6 +71,13 @@ Mismas mecánicas, capítulos y texto. Además:
 - **Sin cargas:** los capítulos se encadenan en la misma escena; el rótulo de capítulo aparece sobre
   el mundo ya dibujado y se salta con un toque. Los cambios de escena son un fundido de papel que se
   empapa desde manchas con el borde a tinta.
+- **Muros:** no se habla ni se interactúa a través de una pared o una puerta cerrada: hay que ver a la
+  figura (su centro o un vértice) sin cruzar un muro. En vuelo, desde Arriba, no hay muro que tape nada.
+- **Controles táctiles:** se ven exactamente cuando se puede andar (o un minijuego los pide), van siempre por
+  encima del texto, de la venda y del negro, y el texto les deja sitio. Un dedo apoyado al cerrar un texto o
+  al empezar un capítulo pasa a ser la palanca en cuanto se puede andar.
+- **Tipografía:** todo el texto corrido (personajes, narrador, voces interiores, respuestas, avisos y paneles)
+  va en la misma letra y al mismo cuerpo.
 - **Vista 1D en la GPU:** el trazado de rayos de «el ojo» es un sombreador, no un bucle por fotograma.
 
 ## Aspecto: el cuaderno de dibujo técnico

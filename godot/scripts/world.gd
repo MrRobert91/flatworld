@@ -618,8 +618,30 @@ func nearest(x: float, y: float, maxd: float, ok: Callable):
 		for o in group.values():
 			if o.hid or not ok.call(o): continue
 			var d: float = Vector2(o.x - x, o.y - y).length() - o.rad * o.sc
-			if d < bd: bd = d; best = o
+			if d < bd and sees(Vector2(x, y), o): bd = d; best = o
 	return best
+
+# ¿hay un muro (o una puerta cerrada) entre el punto y la figura? No se habla ni se toca a través de una pared:
+# basta con que se vea alguna parte de ella (su centro, o uno de sus vértices) sin cruzar un muro
+func sees(from: Vector2, o: Ent) -> bool:
+	# desde Arriba (el vuelo) no hay muro que tape nada: se ve y se alcanza el interior de todo
+	if o.def.get("through", false) or cam_mode == "free": return true
+	var c := Vector2(o.x, o.y)
+	var targets := [c]
+	if not o.is_spot:
+		for q in o.world_pts(): targets.append(c.lerp(q, 0.85))
+	for t in targets:
+		# la punta del trazo se detiene un poco antes: un objeto pegado al muro (una puerta) sigue a mano
+		var v: Vector2 = t - from; var L := v.length()
+		var end: Vector2 = from + v * maxf(0.0, (L - 0.3) / maxf(L, 0.001))
+		if not blocked(from, end): return true
+	return false
+
+func blocked(a: Vector2, b: Vector2) -> bool:
+	for w in walls:
+		if w[4] >= 0.85: continue   # los árboles no tapan la voz
+		if Geometry2D.segment_intersects_segment(a, b, Vector2(w[0], w[1]), Vector2(w[2], w[3])) != null: return true
+	return false
 
 func target_obj():
 	if target is String or target is StringName: return obj(String(target))
