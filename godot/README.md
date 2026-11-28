@@ -76,6 +76,9 @@ Mismas mecánicas, capítulos y texto. Además:
 - **Controles táctiles:** se ven exactamente cuando se puede andar (o un minijuego los pide), van siempre por
   encima del texto, de la venda y del negro, y el texto les deja sitio. Un dedo apoyado al cerrar un texto o
   al empezar un capítulo pasa a ser la palanca en cuanto se puede andar.
+- **Zona segura del móvil:** en Android (pantalla completa inmersiva) los botones, la palanca, el HUD, el texto
+  y el inventario se apartan de la muesca, las esquinas redondeadas y la barra de gestos. En escritorio se
+  simula con `--safe=izq,arr,der,abj` (en puntos).
 - **Tipografía:** todo el texto corrido (personajes, narrador, voces interiores, respuestas, avisos y paneles)
   va en la misma letra y al mismo cuerpo.
 - **Vista 1D en la GPU:** el trazado de rayos de «el ojo» es un sombreador, no un bucle por fotograma.

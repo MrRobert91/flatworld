@@ -41,12 +41,14 @@ func free_mode() -> bool:
 
 # botones visibles ahora mismo: nombre → [centro, radio]
 func buttons() -> Dictionary:
-	var s := ui.size; var out := {}
+	# las esquinas de los botones se miden desde la zona segura (muesca, barra de gestos)
+	var s := ui.size - Vector2(ui.safe.z, ui.safe.w); var out := {}
+	var top := ui.safe.y
 	var g := _g()
 	if g == null or not g.running or ui.modal(): return out
-	out.menu = [Vector2(s.x - 36, 36), 24.0]
+	out.menu = [Vector2(s.x - 36, 36 + top), 24.0]
 	if not ui.dlg_open and not ui.choosing and not ui.picking and not g.busy:
-		out.inv = [Vector2(s.x - 94, 36), 24.0]
+		out.inv = [Vector2(s.x - 94, 36 + top), 24.0]
 	if not ui.touch or not controls_on(): return out
 	if free_mode():
 		out.up = [Vector2(s.x - 74, s.y - 158), 40.0]
@@ -209,7 +211,7 @@ func _draw() -> void:
 				var s := -1.0 if k == "up" else 1.0
 				draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -6 * s), c + Vector2(12, -6 * s), c + Vector2(0, 10 * s)]), App.INK)
 	if ui.touch and stick_on():
-		var c := _origin if _stick_id != -99 else Vector2(100, ui.size.y - 100)
+		var c := _origin if _stick_id != -99 else Vector2(100 + ui.safe.x, ui.size.y - 100 - ui.safe.w)
 		var act := _stick_id != -99
 		draw_circle(c, R, Color(App.CARD, 0.55 if act else 0.30))
 		draw_arc(c, R, 0, TAU, 64, Color(App.INK, 0.9 if act else 0.45), 2.0, true)

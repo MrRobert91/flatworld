@@ -504,21 +504,41 @@ func close_settings() -> void:
 	Snd.sfx("ui"); focus_first()
 
 # ---------- disposición ----------
+# zona segura del móvil (muesca, esquinas redondeadas, barra de gestos), en puntos: izquierda, arriba, derecha, abajo.
+# El juego en Android va a pantalla completa inmersiva: sin esto, un botón podía quedar bajo la muesca y no responder
+var safe := Vector4.ZERO
+
+func _safe_area() -> Vector4:
+	# --safe=izq,arr,der,abj simula una muesca en escritorio (pruebas de disposición)
+	if App.args.has("safe"):
+		var f := String(App.args.safe).split(",")
+		if f.size() == 4: return Vector4(float(f[0]), float(f[1]), float(f[2]), float(f[3]))
+	if not OS.has_feature("mobile") or App.args.has("nosafe"): return Vector4.ZERO
+	var ws := Vector2(DisplayServer.window_get_size())
+	if ws.x < 8.0 or size.x < 8.0: return Vector4.ZERO
+	var wp := Vector2(DisplayServer.window_get_position())
+	var sa := Rect2(DisplayServer.get_display_safe_area())
+	var k := size.x / ws.x
+	var l := maxf(0.0, sa.position.x - wp.x); var t := maxf(0.0, sa.position.y - wp.y)
+	var r := maxf(0.0, (wp.x + ws.x) - sa.end.x); var b := maxf(0.0, (wp.y + ws.y) - sa.end.y)
+	return Vector4(l, t, r, b) * k
+
 func _layout() -> void:
 	size = get_viewport().get_visible_rect().size
+	safe = _safe_area()
 	port = size.x < size.y
 	compact = size.y < 440
 	var narrow := size.x < 640
 	# la tira del ojo: centrada arriba; en pantallas estrechas baja a una segunda fila
 	if narrow:
 		strip_rect = Rect2(14, 66, size.x - 28, 40)
-		hud_card.position = Vector2(12, 10); hud_card.custom_minimum_size.x = 0
-		objective_l.custom_minimum_size.x = minf(size.x - 150, 300)
+		hud_card.position = Vector2(12 + safe.x, 10 + safe.y); hud_card.custom_minimum_size.x = 0
+		objective_l.custom_minimum_size.x = minf(size.x - 150 - safe.x - safe.z, 300)
 	else:
 		var sw := clampf(size.x * 0.42, 240, 620)
-		strip_rect = Rect2((size.x - sw) / 2.0, 12, sw, 40)
-		hud_card.position = Vector2(12, 10)
-		objective_l.custom_minimum_size.x = clampf((size.x - sw) / 2.0 - 52, 130, 300)
+		strip_rect = Rect2((size.x - sw) / 2.0, 12 + safe.y, sw, 40)
+		hud_card.position = Vector2(12 + safe.x, 10 + safe.y)
+		objective_l.custom_minimum_size.x = clampf((size.x - sw) / 2.0 - 52 - safe.x, 120, 300)
 	chapter_tag_l.custom_minimum_size.x = objective_l.custom_minimum_size.x
 	objective_l.add_theme_font_size_override("font_size", 15 if compact else 18)
 	chapter_tag_l.add_theme_font_size_override("font_size", 11 if compact else 12)
@@ -528,7 +548,8 @@ func _layout() -> void:
 	eye_hint.size.x = size.x - 150; eye_hint.position = Vector2(75, 16)
 	var side := 14.0
 	# la palanca sólo ocupa los lados cuando se puede andar; en una conversación el bloque usa el ancho
-	if _pad_on and not port: side = 168.0
+	# lo que ocupan la palanca (izquierda) y el botón de acción (derecha), más un respiro
+	if _pad_on and not port: side = maxf(100.0 + Pad.R + 12.0 + safe.x, 74.0 + 46.0 + 12.0 + safe.z)
 	var w := clampf(size.x - side * 2.0, 280.0, 780.0)
 	var pw := minf(size.x - 24.0, 860.0)
 	var ml := 12.0
@@ -541,7 +562,7 @@ func _layout() -> void:
 	var fs := body_fs()
 	for r in [dlg_text, note_l, info_text, pick_text, prompt_l]:
 		for k in ["normal_font_size", "italics_font_size", "bold_font_size"]: r.add_theme_font_size_override(k, fs)
-	dock_margin.add_theme_constant_override("margin_left", int(ml)); dock_margin.add_theme_constant_override("margin_right", 12)
+	dock_margin.add_theme_constant_override("margin_left", int(ml + safe.x)); dock_margin.add_theme_constant_override("margin_right", int(12 + safe.z))
 	_dock_bottom()
 	info.custom_minimum_size.x = minf(size.x - 40.0, 600.0)
 	# los textos enriquecidos conocen su anchura de antemano: si no, al mostrarse calculan su altura con anchura cero
@@ -552,6 +573,10 @@ func _layout() -> void:
 	t_title.add_theme_font_size_override("font_size", int(clampf(minf(size.x * 0.07, size.y * 0.16), 34, 76)))
 	# la pizarra deja sitio debajo para el cuadro de diálogo (en pantallas bajas se encoge)
 	_slate_w = _slate_want(); _slate_size(_slate_w)
+	# el inventario también respeta la muesca y la barra de gestos
+	var jm := journal.get_child(1) as MarginContainer
+	jm.add_theme_constant_override("margin_left", int(20 + safe.x)); jm.add_theme_constant_override("margin_right", int(20 + safe.z))
+	jm.add_theme_constant_override("margin_top", int(10 + safe.y)); jm.add_theme_constant_override("margin_bottom", int(10 + safe.w))
 	j_split.vertical = port or size.x < 700
 	var jn := size.x < 640
 	j_close.text = "×" if jn else T("Cerrar")
@@ -624,7 +649,7 @@ func _menu_bw() -> float:
 func _dock_bottom() -> void:
 	var b := 12.0
 	if _pad_on and port: b = 190.0
-	dock_margin.add_theme_constant_override("margin_bottom", int(b))
+	dock_margin.add_theme_constant_override("margin_bottom", int(b + safe.w))
 
 func _top_y() -> float:
 	if size.x < 640: return hud_card.position.y + hud_card.size.y + strip_rect.size.y + 22
@@ -679,12 +704,12 @@ func _process(dt: float) -> void:
 			dlg_text.visible = false; _squeezed = true
 		if _slate_side():
 			slate_box.position = Vector2(12.0, maxf(top, top + (size.y - top - slate_box.size.y) * 0.5))
-			if int(dock_margin.get_theme_constant("margin_left")) != int(24.0 + _slate_w + 24.0): _layout()
+			if int(dock_margin.get_theme_constant("margin_left")) != int(24.0 + _slate_w + 24.0 + safe.x): _layout()
 		else:
 			var sy := maxf((size.y - slate_box.size.y) * 0.3, top)
 			if dlg.visible or picking: sy = clampf(top + (_dock_top() - 8.0 - top - slate_box.size.y) * 0.5, top, maxf(top, _dock_top() - 8.0 - slate_box.size.y))
 			slate_box.position = Vector2((size.x - slate_box.size.x) / 2.0, maxf(6.0, sy))
-	elif int(dock_margin.get_theme_constant("margin_left")) != 12: _layout()
+	elif int(dock_margin.get_theme_constant("margin_left")) != int(12 + safe.x): _layout()
 	if prompt_box.visible:
 		prompt_box.reset_size(); prompt_box.position = Vector2((size.x - prompt_box.size.x) / 2.0, size.y * 0.80 - prompt_box.size.y)
 	keys_box.reset_size(); keys_box.position = Vector2(size.x - keys_box.size.x - 14, size.y - keys_box.size.y - 12)
