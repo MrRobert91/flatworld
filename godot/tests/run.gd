@@ -24,6 +24,7 @@ func _ready() -> void:
 	print("== test_lens"); test_lens()
 	print("== test_m5"); test_m5()
 	print("== test_m6"); test_m6()
+	print("== test_walls"); test_walls()
 	print("%d comprobaciones, %d fallos" % [count, fails])
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -251,3 +252,19 @@ func test_m6() -> void:
 	ok(en.fragments.size() == 22, "22 secciones en inglés")
 	ok(en.margins.size() == es.margins.size(), "las mismas notas al margen en inglés")
 	for k in ["hold_toggle", "invert_y", "plain_font", "vol_music", "vol_sfx", "vol_voice"]: ok(App.cfg.has(k), "ajuste: " + k)
+
+# no se habla a través de un muro (repaso de UX): la hija, en el cuarto de las mujeres, junto a la pared Sur
+func test_walls() -> void:
+	var W := World.new(); add_child(W)
+	var a := Ch.new(null, null)
+	W.load_map(a.town()); W.rebuild()
+	var hija := W.add(a.F_mujer("hija", -21.8, 9, {r = 0.8}))
+	ok(not W.sees(Vector2(-21.8, 6.4), hija), "desde fuera de la casa, la pared tapa a la hija")
+	ok(W.sees(Vector2(-21.8, 10.6), hija), "desde dentro del cuarto, la hija está a mano")
+	ok(not W.sees(Vector2(-27.0, 9.5), hija), "el tabique entre el salón y el cuarto de las mujeres tapa")
+	var al := W.add_spot({id = "alacena", x = -23.3, y = 20.4})
+	ok(W.sees(Vector2(-23.3, 21.6), al), "la alacena, desde el estudio")
+	ok(not W.sees(Vector2(-23.3, 19.0), al), "la alacena no se abre desde el salón, a través del muro")
+	W.cam_mode = "free"
+	ok(W.sees(Vector2(-21.8, 6.4), hija), "desde Arriba no hay muro que tape")
+	W.queue_free()
