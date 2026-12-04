@@ -168,6 +168,7 @@ func run(i: int) -> void:
 		g.state.chapter = i; g.state.max = maxi(g.state.max, i); g.save(); Profile.unlock_chapter(i)
 		g.locked = false; g.view_lock = false; g.busy = false; g.speed_mul = 1.0; g.hide_eye_hint = false
 		g.need_act = ""; g.need_stick = false; Snd.tension(0.0)
+		ui.reset_scene(); g.stun = 0.0; g.vel = Vector2.ZERO
 		if App.args.has("log"): print("== capítulo ", i, " ", chapters[i][0])
 		await chapters[i][1].call()
 		g.tickers.clear(); g.handlers.clear(); g.epoch += 1

@@ -71,6 +71,19 @@ Mismas mecánicas, capítulos y texto. Además:
 - **Sin cargas:** los capítulos se encadenan en la misma escena; el rótulo de capítulo aparece sobre
   el mundo ya dibujado y se salta con un toque. Los cambios de escena son un fundido de papel que se
   empapa desde manchas con el borde a tinta.
+- **Muros:** no se habla ni se interactúa a través de una pared o una puerta cerrada: hay que ver a la
+  figura (su centro o un vértice) sin cruzar un muro. En vuelo, desde Arriba, no hay muro que tape nada.
+- **Controles táctiles:** se ven exactamente cuando se puede andar (o un minijuego los pide), van siempre por
+  encima del texto, de la venda y del negro, y el texto les deja sitio. Un dedo apoyado al cerrar un texto o
+  al empezar un capítulo pasa a ser la palanca en cuanto se puede andar.
+- **Zona segura del móvil:** en Android (pantalla completa inmersiva) los botones, la palanca, el HUD, el texto
+  y el inventario se apartan de la muesca, las esquinas redondeadas y la barra de gestos. En escritorio se
+  simula con `--safe=izq,arr,der,abj` (en puntos).
+- **Tipografía:** una sola familia en todo el juego, Cormorant Garamond, con sus variantes (redonda, cursiva,
+  negrita y versalitas reales con `smcp`), también en los rótulos del mapa y en la mesa del lector. Cada función
+  tiene un cuerpo (`UIRoot`): texto corrido `BODY` (22; 20 en pantallas pequeñas), texto secundario `FS_SMALL`
+  (18), rótulos en versalitas `FS_LABEL` (14, siempre en mayúsculas), botones `FS_BTN` (15) y cabeceras
+  `FS_HEAD` (30). Un tema de ventana evita que ningún control caiga en la letra de sistema.
 - **Vista 1D en la GPU:** el trazado de rayos de «el ojo» es un sombreador, no un bucle por fotograma.
 
 ## Aspecto: el cuaderno de dibujo técnico
@@ -226,5 +239,5 @@ raíles de cámara (órbita y plano con franjas).
 El autómata salta a los objetivos y elige al azar; no prueba los minijuegos que piden entrada manual
 (palpar un ángulo, la lección del nieto, la primera pregunta del juicio).
 
-Las fuentes (IM Fell English, Cormorant Garamond) se distribuyen bajo SIL OFL; las licencias están en
+La fuente (Cormorant Garamond, la única del juego) se distribuye bajo SIL OFL; la licencia está en
 `assets/fonts/`.

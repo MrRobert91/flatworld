@@ -7,9 +7,8 @@ signal picked(i)
 
 const F_SERIF := preload("res://assets/fonts/CormorantGaramond.ttf")
 const F_SERIF_IT := preload("res://assets/fonts/CormorantGaramond-Italic.ttf")
-const F_CAPS := preload("res://assets/fonts/IMFeENsc28P.ttf")
-const F_FELL := preload("res://assets/fonts/IMFeENrm28P.ttf")
-const F_FELL_IT := preload("res://assets/fonts/IMFeENit28P.ttf")
+# Una sola familia en todo el juego, Cormorant Garamond: redonda, cursiva, negrita y versalitas (smcp)
+# son variantes de la misma letra, así que la altura de las minúsculas es la misma en todos los textos.
 
 var SPEAKERS := {
 	yo = {name = "Tú", cls = "you", voice = "yo"},
@@ -25,7 +24,15 @@ const ICON := {mujer = 2, iso = 1, tri = 3, cuad = 4, yo = 4, penta = 5, hexa = 
 var auto := false
 var serif: FontVariation
 var serif_it: FontVariation
-var caps: FontVariation
+var caps: FontVariation      # versalitas (rótulos)
+var bold: FontVariation      # negrita
+var head: FontVariation      # cabeceras y títulos
+
+# escala tipográfica: cada función tiene un cuerpo, y sólo uno
+const FS_LABEL := 14      # rótulos en versalitas (cabeceras de panel, nombres, «continuar», teclas)
+const FS_BTN := 15        # botones
+const FS_SMALL := 18      # texto secundario (objetivo, avisos, listas, pies, leyendas)
+const FS_HEAD := 30       # cabeceras de documento
 var size := Vector2(1280, 720)
 var touch := false
 var compact := false     # pantalla baja (móvil apaisado)
@@ -147,6 +154,11 @@ var tally_l: Label        # las muescas del sargento (C3-02)
 var split: SubViewportContainer   # plano partido: la lámina bajo la línea (C3-03)
 var split_cam: Camera3D
 
+const BODY := 22          # cuerpo del texto corrido en pantallas normales
+
+func body_fs() -> int:
+	return 20 if compact or size.x < 640 else BODY
+
 # ---------- construcción ----------
 func _init() -> void:
 	layer = 5
@@ -154,17 +166,23 @@ func _init() -> void:
 	var ts := TextServerManager.get_primary_interface()
 	serif = FontVariation.new(); serif.base_font = F_SERIF; serif.variation_opentype = {ts.name_to_tag("wght"): 620}
 	serif_it = FontVariation.new(); serif_it.base_font = F_SERIF_IT; serif_it.variation_opentype = {ts.name_to_tag("wght"): 620}
-	caps = FontVariation.new(); caps.base_font = F_CAPS; caps.spacing_glyph = 2
+	caps = FontVariation.new(); caps.base_font = F_SERIF; caps.variation_opentype = {ts.name_to_tag("wght"): 650}
+	caps.opentype_features = {ts.name_to_tag("smcp"): 1, ts.name_to_tag("lnum"): 1}; caps.spacing_glyph = 1
+	bold = FontVariation.new(); bold.base_font = F_SERIF; bold.variation_opentype = {ts.name_to_tag("wght"): 700}
+	head = FontVariation.new(); head.base_font = F_SERIF; head.variation_opentype = {ts.name_to_tag("wght"): 600}
 	apply_fonts()
 
 func _ready() -> void:
+	# tema de la ventana: ningún control cae en la letra de sistema de Godot
+	var th := Theme.new(); th.default_font = serif; th.default_font_size = FS_SMALL
+	get_tree().root.theme = th
 	paper = ColorRect.new(); paper.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(paper)
 	var pm := ShaderMaterial.new(); pm.shader = preload("res://shaders/paper.gdshader"); paper.material = pm; add_child(paper)
 	_build_hud()
 	pad = Pad.new(); pad.ui = self; _full(pad); add_child(pad)
 	note_box = PanelContainer.new(); note_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; note_box.visible = false
 	note_box.add_theme_stylebox_override("panel", _card(Color(App.CARD, 0.93), 18, 8, 1, 0)); add_child(note_box)
-	note_l = _rich(20, App.INK, F_FELL_IT, F_FELL); note_box.add_child(note_l)
+	note_l = _rich(BODY, App.INK, serif_it, serif); note_box.add_child(note_l)
 	toasts = VBoxContainer.new(); toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toasts.add_theme_constant_override("separation", 6); add_child(toasts)
 	fade_r = ColorRect.new(); fade_r.color = Color("e6dec8"); fade_r.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(fade_r); add_child(fade_r)
@@ -178,14 +196,16 @@ func _ready() -> void:
 	_build_menu()
 	_build_pause()
 	letterbox = Letterbox.new(); letterbox.ui = self; _full(letterbox); add_child(letterbox); move_child(letterbox, hud.get_index() + 1)
-	caption_l = _lbl("", caps, 13, App.ACC); caption_l.visible = false; hud.add_child(caption_l)
+	caption_l = _lbl("", caps, FS_LABEL, App.ACC); caption_l.visible = false; hud.add_child(caption_l)
 	settings = SettingsPanel.new(); settings.ui = self; _full(settings); settings.visible = false; add_child(settings)
 	blind = ColorRect.new(); blind.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(blind); blind.visible = false
 	var bm := ShaderMaterial.new(); bm.shader = preload("res://shaders/blindfold.gdshader"); blind.material = bm
 	add_child(blind); move_child(blind, dock_margin.get_index())
 	black = ColorRect.new(); black.color = Color("0b0d10"); black.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(black); black.visible = false
 	add_child(black); move_child(black, dock_margin.get_index())
-	tally_l = _lbl("", caps, 15, App.INK); tally_l.visible = false; hud.add_child(tally_l)
+	tally_l = _lbl("", caps, FS_LABEL, App.INK); tally_l.visible = false; hud.add_child(tally_l)
+	# los controles en pantalla nunca quedan debajo del diálogo, de la venda (palpar) ni del negro
+	move_child(pad, title_box.get_index() - 1)
 	split = SubViewportContainer.new(); split.stretch = true; split.visible = false; split.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sv := SubViewport.new(); sv.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE; split.add_child(sv)
 	split_cam = Camera3D.new(); split_cam.fov = 30; split_cam.far = 400; sv.add_child(split_cam)
@@ -240,6 +260,8 @@ func _lbl(text: String, font: Font, fsize: int, color: Color) -> Label:
 	var l := Label.new(); l.text = text; l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_override("font", font); l.add_theme_font_size_override("font_size", fsize)
 	l.add_theme_color_override("font_color", color)
+	# los rótulos en versalitas van siempre en mayúsculas: el mismo aspecto en todo el juego
+	if font == caps: l.uppercase = true
 	return l
 
 func _rich(fsize: int, color: Color, font: Font = null, em_font: Font = null) -> RichTextLabel:
@@ -247,7 +269,7 @@ func _rich(fsize: int, color: Color, font: Font = null, em_font: Font = null) ->
 	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.add_theme_font_override("normal_font", font if font else serif)
 	r.add_theme_font_override("italics_font", em_font if em_font else serif_it)
-	r.add_theme_font_override("bold_font", caps)
+	r.add_theme_font_override("bold_font", bold)
 	for k in ["normal_font_size", "italics_font_size", "bold_font_size"]: r.add_theme_font_size_override(k, fsize)
 	r.add_theme_color_override("default_color", color)
 	r.add_theme_constant_override("line_separation", 3)
@@ -324,7 +346,7 @@ func T(t: String) -> String:
 # «letra clara» (S-17): el texto corrido pasa a la letra de sistema, más legible en pantallas pequeñas
 func apply_fonts() -> void:
 	var plain := bool(App.cfg.get("plain_font", false))
-	serif.base_font = ThemeDB.fallback_font if plain else F_SERIF
+	for f in [serif, caps, bold, head]: f.base_font = ThemeDB.fallback_font if plain else F_SERIF
 	serif_it.base_font = ThemeDB.fallback_font if plain else F_SERIF_IT
 
 # las capas a pantalla completa de la historia (láminas, documentos) quedan bajo el inventario, la pausa y los ajustes
@@ -340,8 +362,8 @@ func _build_hud() -> void:
 	hud_card = PanelContainer.new(); hud_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_card.add_theme_stylebox_override("panel", _card(Color(App.CARD, 0.90), 12, 7, 1, 0)); hud.add_child(hud_card)
 	var hv := VBoxContainer.new(); hv.mouse_filter = Control.MOUSE_FILTER_IGNORE; hv.add_theme_constant_override("separation", 0); hud_card.add_child(hv)
-	chapter_tag_l = _lbl("", caps, 12, App.SOFT); chapter_tag_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; hv.add_child(chapter_tag_l)
-	objective_l = _lbl("", serif_it, 18, App.ACC); objective_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; objective_l.visible = false
+	chapter_tag_l = _lbl("", caps, FS_LABEL, App.SOFT); chapter_tag_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; hv.add_child(chapter_tag_l)
+	objective_l = _lbl("", serif_it, FS_SMALL, App.ACC); objective_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; objective_l.visible = false
 	objective_l.add_theme_constant_override("line_spacing", -2); hv.add_child(objective_l)
 	eye_frame = Panel.new(); eye_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fs := StyleBoxFlat.new(); fs.bg_color = Color(0, 0, 0, 0); fs.border_color = App.INK; fs.set_border_width_all(2); fs.set_corner_radius_all(2)
@@ -350,14 +372,14 @@ func _build_hud() -> void:
 	compass = Compass.new(); compass.ui = self; compass.size = Vector2(46, 46); compass.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(compass)
 	prompt_box = PanelContainer.new(); prompt_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt_box.add_theme_stylebox_override("panel", _card(App.CARD, 18, 7, 2, 8)); prompt_box.visible = false
-	prompt_l = _rich(20, App.INK); prompt_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	prompt_l = _rich(BODY, App.INK); prompt_l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	prompt_box.add_child(prompt_l); hud.add_child(prompt_box)
 	bearing_l = Bearing.new(); bearing_l.visible = false; bearing_l.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(bearing_l)
-	eye_hint = _lbl("VISTA DEL PLANO", caps, 13, App.SOFT); eye_hint.visible = false
+	eye_hint = _lbl("VISTA DEL PLANO", caps, FS_LABEL, App.SOFT); eye_hint.visible = false
 	eye_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; eye_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; hud.add_child(eye_hint)
 	keys_box = PanelContainer.new(); keys_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	keys_box.add_theme_stylebox_override("panel", _card(Color(App.CARD, 0.85), 12, 4, 1, 0)); hud.add_child(keys_box)
-	keys_l = _lbl("", caps, 12, App.SOFT); keys_box.add_child(keys_l)
+	keys_l = _lbl("", caps, FS_LABEL, App.SOFT); keys_box.add_child(keys_l)
 
 func _build_dock() -> void:
 	dock_margin = MarginContainer.new(); dock_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(dock_margin); add_child(dock_margin)
@@ -367,8 +389,8 @@ func _build_dock() -> void:
 	pick = PanelContainer.new(); pick.add_theme_stylebox_override("panel", _card(App.CARD, 18, 12)); pick.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pick.visible = false; dock.add_child(pick)
 	var pv := VBoxContainer.new(); pv.add_theme_constant_override("separation", 6); pick.add_child(pv)
-	pick_title = _lbl("", caps, 14, App.ACC); pick_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pv.add_child(pick_title)
-	pick_text = _rich(20, App.INK, serif_it, serif); pick_text.text = ""; pv.add_child(pick_text)
+	pick_title = _lbl("", caps, FS_LABEL, App.ACC); pick_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pv.add_child(pick_title)
+	pick_text = _rich(BODY, App.INK, serif_it, serif); pick_text.text = ""; pv.add_child(pick_text)
 	pick_opts = HFlowContainer.new(); pick_opts.alignment = FlowContainer.ALIGNMENT_CENTER
 	pick_opts.add_theme_constant_override("h_separation", 8); pick_opts.add_theme_constant_override("v_separation", 8); pv.add_child(pick_opts)
 	# bloque de diálogo
@@ -378,8 +400,8 @@ func _build_dock() -> void:
 	var dv := VBoxContainer.new(); dv.mouse_filter = Control.MOUSE_FILTER_IGNORE; dv.add_theme_constant_override("separation", 4); dlg.add_child(dv)
 	dlg_head = HBoxContainer.new(); dlg_head.mouse_filter = Control.MOUSE_FILTER_IGNORE; dlg_head.add_theme_constant_override("separation", 8); dv.add_child(dlg_head)
 	dlg_icon = PolyIcon.new(); dlg_icon.custom_minimum_size = Vector2(20, 20); dlg_icon.mid = true; dlg_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE; dlg_head.add_child(dlg_icon)
-	dlg_who = _lbl("", caps, 14, App.SOFT); dlg_head.add_child(dlg_who)
-	dlg_text = _rich(23, App.INK); dv.add_child(dlg_text)
+	dlg_who = _lbl("", caps, FS_LABEL, App.SOFT); dlg_head.add_child(dlg_who)
+	dlg_text = _rich(BODY, App.INK); dv.add_child(dlg_text)
 	dlg_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING   # el texto ya está compuesto: nada salta al escribirse
 	# las respuestas van en un contenedor con desplazamiento: si no caben, se desliza, nunca se cortan
 	dlg_scroll = ScrollContainer.new(); dlg_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -387,23 +409,23 @@ func _build_dock() -> void:
 	dv.add_child(dlg_scroll); _ink_scrollbar(dlg_scroll.get_v_scroll_bar())
 	dlg_choices = VBoxContainer.new(); dlg_choices.add_theme_constant_override("separation", 0); dlg_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dlg_choices.mouse_filter = Control.MOUSE_FILTER_PASS; dlg_scroll.add_child(dlg_choices)
-	dlg_scroll_hint = _lbl("desliza para ver más respuestas", caps, 12, App.ACC); dlg_scroll_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dlg_scroll_hint = _lbl(T("desliza para ver más respuestas"), caps, FS_LABEL, App.ACC); dlg_scroll_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dlg_scroll_hint.visible = false; dv.add_child(dlg_scroll_hint)
-	dlg_more = _lbl("continuar", caps, 13, App.ACC); dlg_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; dlg_more.visible = false; dv.add_child(dlg_more)
+	dlg_more = _lbl("continuar", caps, FS_LABEL, App.ACC); dlg_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; dlg_more.visible = false; dv.add_child(dlg_more)
 
 func _build_info() -> void:
 	info = PanelContainer.new(); info.mouse_filter = Control.MOUSE_FILTER_IGNORE; info.add_theme_stylebox_override("panel", _card(App.CARD, 20, 10, 2, 8))
 	info.visible = false; add_child(info)
 	var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 2); info.add_child(v)
-	info_title = _lbl("", caps, 13, App.ACC); info_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(info_title)
-	info_text = _rich(19, App.INK, serif_it, serif); v.add_child(info_text)
+	info_title = _lbl("", caps, FS_LABEL, App.ACC); info_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(info_title)
+	info_text = _rich(BODY, App.INK, serif_it, serif); v.add_child(info_text)
 
 func _build_slate() -> void:
 	slate_box = PanelContainer.new(); slate_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slate_box.add_theme_stylebox_override("panel", _card(Color("fbf7ea"), 12, 10)); slate_box.visible = false; add_child(slate_box)
 	var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; slate_box.add_child(v)
 	slate_board = SlateBoard.new(); slate_board.font = serif_it; slate_board.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(slate_board)
-	slate_cap = _lbl("", caps, 12, App.SOFT); slate_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	slate_cap = _lbl("", caps, FS_LABEL, App.SOFT); slate_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slate_cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(slate_cap)   # el rótulo nunca ensancha la pizarra
 
 func _build_title() -> void:
@@ -411,12 +433,12 @@ func _build_title() -> void:
 	title_veil = ColorRect.new(); title_veil.color = Color(App.PAPER, 0.93); title_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(title_veil); title_box.add_child(title_veil)
 	var c := CenterContainer.new(); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; _full(c); title_box.add_child(c)
 	var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 8); c.add_child(v)
-	t_num = _lbl("", caps, 16, App.ACC); t_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t_num)
-	t_title = _lbl("", F_FELL, 64, App.INK); t_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t_num = _lbl("", caps, FS_LABEL, App.ACC); t_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t_num)
+	t_title = _lbl("", head, 64, App.INK); t_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(t_title)
 	var rule := Rule.new(); rule.custom_minimum_size = Vector2(220, 12); rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(rule)
 	title_rule = rule
-	t_sub = _lbl("", serif_it, 22, App.SOFT); t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t_sub = _lbl("", serif_it, BODY, App.SOFT); t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(t_sub)
 
 const JTABS := [["ms", "Manuscrito"], ["know", "Saberes"], ["tab", "Analogías"], ["pos", "Personas"], ["log", "Historial"]]
@@ -428,13 +450,13 @@ func _build_journal() -> void:
 	for k in ["margin_left", "margin_right"]: m.add_theme_constant_override(k, 20)
 	m.add_theme_constant_override("margin_top", 10); m.add_theme_constant_override("margin_bottom", 10)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); m.add_child(v)
-	var head := HBoxContainer.new(); head.add_theme_constant_override("separation", 8); v.add_child(head)
+	var jhead := HBoxContainer.new(); jhead.add_theme_constant_override("separation", 8); v.add_child(jhead)
 	# las pestañas pasan a una segunda fila si no caben; «Cerrar» queda siempre a la vista, a la derecha
 	var tabs := HFlowContainer.new(); tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tabs.add_theme_constant_override("h_separation", 2); tabs.add_theme_constant_override("v_separation", 2); head.add_child(tabs)
+	tabs.add_theme_constant_override("h_separation", 2); tabs.add_theme_constant_override("v_separation", 2); jhead.add_child(tabs)
 	for t in JTABS:
-		var b := _btn(T(t[1]), "flat", 16, 46); b.pressed.connect(func(): Snd.sfx("page"); j_tab(t[0])); tabs.add_child(b); j_tabs[t[0]] = b
-	j_close = _btn(T("Cerrar"), "ghost", 15, 44); j_close.pressed.connect(func(): toggle_journal()); head.add_child(j_close)
+		var b := _btn(T(t[1]).to_upper(), "flat", FS_BTN, 46); b.pressed.connect(func(): Snd.sfx("page"); j_tab(t[0])); tabs.add_child(b); j_tabs[t[0]] = b
+	j_close = _btn(T("Cerrar").to_upper(), "ghost", FS_BTN, 44); j_close.pressed.connect(func(): toggle_journal()); jhead.add_child(j_close)
 	j_close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var rule := ColorRect.new(); rule.color = App.INK; rule.custom_minimum_size.y = 2; v.add_child(rule)
 	j_split = BoxContainer.new(); j_split.size_flags_vertical = Control.SIZE_EXPAND_FILL; j_split.add_theme_constant_override("separation", 24); v.add_child(j_split)
@@ -454,15 +476,15 @@ func _build_menu() -> void:
 	for k in ["margin_left", "margin_right", "margin_top", "margin_bottom"]: mm.add_theme_constant_override(k, 14)
 	menu_split = BoxContainer.new(); menu_split.add_theme_constant_override("separation", 26); menu_split.alignment = BoxContainer.ALIGNMENT_CENTER; mm.add_child(menu_split)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.alignment = BoxContainer.ALIGNMENT_CENTER; menu_split.add_child(v)
-	var over := _lbl("EDWIN A. ABBOTT  ·  1884", caps, 13, App.SOFT); over.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(over)
-	var ft := FontVariation.new(); ft.base_font = F_FELL; ft.spacing_glyph = 6
+	var over := _lbl("EDWIN A. ABBOTT  ·  1884", caps, FS_LABEL, App.SOFT); over.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(over)
+	var ft: FontVariation = head.duplicate(); ft.spacing_glyph = 6
 	menu_title = _lbl(T("PLANILANDIA"), ft, 96, App.INK); menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(menu_title)
 	var rule := Rule.new(); rule.custom_minimum_size = Vector2(240, 14); rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(rule)
 	menu_sub = _lbl("Un romance de muchas dimensiones", serif_it, 24, App.ACC); menu_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	menu_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(menu_sub)
 	var v2 := VBoxContainer.new(); v2.add_theme_constant_override("separation", 10); v2.alignment = BoxContainer.ALIGNMENT_CENTER; menu_split.add_child(v2)
 	menu_btns = VBoxContainer.new(); menu_btns.add_theme_constant_override("separation", 8); menu_btns.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v2.add_child(menu_btns)
-	menu_foot = _lbl("", serif_it, 15, App.SOFT); menu_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_foot = _lbl("", serif_it, FS_SMALL, App.SOFT); menu_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	menu_foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v2.add_child(menu_foot)
 
 func _build_pause() -> void:
@@ -472,17 +494,18 @@ func _build_pause() -> void:
 	var c := CenterContainer.new(); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; c.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.add_child(c)
 	var card := PanelContainer.new(); card.add_theme_stylebox_override("panel", _card(App.CARD, 22, 16)); c.add_child(card)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); card.add_child(v)
-	var t := _lbl("PAUSA", caps, 15, App.ACC); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	var t := _lbl("PAUSA", caps, FS_LABEL, App.ACC); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	pause_btns = GridContainer.new(); pause_btns.add_theme_constant_override("h_separation", 8); pause_btns.add_theme_constant_override("v_separation", 8); v.add_child(pause_btns)
 
 # botones de ajustes compartidos por el menú y la pausa: sonido a mano y el resto en el panel de ajustes
-func _settings_btns(into: Container, min_h: float, big := false) -> void:
-	var bm := _btn("", "ghost", 15 if big else 14, min_h)
-	var upd_m := func(): bm.text = (T("Sonido: ") + (T("no") if Snd.muted else T("sí"))).to_upper() if big else T("Sonido: ") + (T("no") if Snd.muted else T("sí"))
+func _settings_btns(into: Container, min_h: float, _big := false) -> void:
+	# como todos los botones: versalitas en mayúsculas, al mismo cuerpo
+	var bm := _btn("", "ghost", FS_BTN, min_h)
+	var upd_m := func(): bm.text = (T("Sonido: ") + (T("no") if Snd.muted else T("sí"))).to_upper()
 	upd_m.call()
 	bm.pressed.connect(func(): Snd.toggle_mute(); upd_m.call())
 	into.add_child(bm)
-	var bs := _btn(T("Ajustes").to_upper() if big else T("Ajustes"), "ghost", 15 if big else 14, min_h)
+	var bs := _btn(T("Ajustes").to_upper(), "ghost", FS_BTN, min_h)
 	bs.pressed.connect(func(): Snd.sfx("ui"); open_settings())
 	into.add_child(bs)
 
@@ -497,31 +520,52 @@ func close_settings() -> void:
 	Snd.sfx("ui"); focus_first()
 
 # ---------- disposición ----------
+# zona segura del móvil (muesca, esquinas redondeadas, barra de gestos), en puntos: izquierda, arriba, derecha, abajo.
+# El juego en Android va a pantalla completa inmersiva: sin esto, un botón podía quedar bajo la muesca y no responder
+var safe := Vector4.ZERO
+
+func _safe_area() -> Vector4:
+	# --safe=izq,arr,der,abj simula una muesca en escritorio (pruebas de disposición)
+	if App.args.has("safe"):
+		var f := String(App.args.safe).split(",")
+		if f.size() == 4: return Vector4(float(f[0]), float(f[1]), float(f[2]), float(f[3]))
+	if not OS.has_feature("mobile") or App.args.has("nosafe"): return Vector4.ZERO
+	var ws := Vector2(DisplayServer.window_get_size())
+	if ws.x < 8.0 or size.x < 8.0: return Vector4.ZERO
+	var wp := Vector2(DisplayServer.window_get_position())
+	var sa := Rect2(DisplayServer.get_display_safe_area())
+	var k := size.x / ws.x
+	var l := maxf(0.0, sa.position.x - wp.x); var t := maxf(0.0, sa.position.y - wp.y)
+	var r := maxf(0.0, (wp.x + ws.x) - sa.end.x); var b := maxf(0.0, (wp.y + ws.y) - sa.end.y)
+	return Vector4(l, t, r, b) * k
+
 func _layout() -> void:
 	size = get_viewport().get_visible_rect().size
+	safe = _safe_area()
 	port = size.x < size.y
 	compact = size.y < 440
 	var narrow := size.x < 640
 	# la tira del ojo: centrada arriba; en pantallas estrechas baja a una segunda fila
 	if narrow:
 		strip_rect = Rect2(14, 66, size.x - 28, 40)
-		hud_card.position = Vector2(12, 10); hud_card.custom_minimum_size.x = 0
-		objective_l.custom_minimum_size.x = minf(size.x - 150, 300)
+		hud_card.position = Vector2(12 + safe.x, 10 + safe.y); hud_card.custom_minimum_size.x = 0
+		objective_l.custom_minimum_size.x = minf(size.x - 150 - safe.x - safe.z, 300)
 	else:
 		var sw := clampf(size.x * 0.42, 240, 620)
-		strip_rect = Rect2((size.x - sw) / 2.0, 12, sw, 40)
-		hud_card.position = Vector2(12, 10)
-		objective_l.custom_minimum_size.x = clampf((size.x - sw) / 2.0 - 52, 130, 300)
+		strip_rect = Rect2((size.x - sw) / 2.0, 12 + safe.y, sw, 40)
+		hud_card.position = Vector2(12 + safe.x, 10 + safe.y)
+		objective_l.custom_minimum_size.x = clampf((size.x - sw) / 2.0 - 52 - safe.x, 120, 300)
 	chapter_tag_l.custom_minimum_size.x = objective_l.custom_minimum_size.x
-	objective_l.add_theme_font_size_override("font_size", 15 if compact else 18)
-	chapter_tag_l.add_theme_font_size_override("font_size", 11 if compact else 12)
+	objective_l.add_theme_font_size_override("font_size", FS_SMALL)
+	chapter_tag_l.add_theme_font_size_override("font_size", FS_LABEL)
 	hud_card.reset_size()
 	eye_frame.position = strip_rect.position - Vector2(2, 2); eye_frame.size = strip_rect.size + Vector2(4, 4)
 	compass.position = Vector2(strip_rect.end.x + 14, 9)
 	eye_hint.size.x = size.x - 150; eye_hint.position = Vector2(75, 16)
 	var side := 14.0
 	# la palanca sólo ocupa los lados cuando se puede andar; en una conversación el bloque usa el ancho
-	if touch and not port and not dlg_open and not picking: side = 168.0
+	# lo que ocupan la palanca (izquierda) y el botón de acción (derecha), más un respiro
+	if _pad_on and not port: side = maxf(100.0 + Pad.R + 12.0 + safe.x, 74.0 + 46.0 + 12.0 + safe.z)
 	var w := clampf(size.x - side * 2.0, 280.0, 780.0)
 	var pw := minf(size.x - 24.0, 860.0)
 	var ml := 12.0
@@ -530,9 +574,11 @@ func _layout() -> void:
 		ml = 24.0 + _slate_w + 24.0
 		w = size.x - ml - 12.0; pw = w
 	dlg.custom_minimum_size.x = w; pick.custom_minimum_size.x = pw
-	var fs := 21 if compact or narrow else 23
-	for k in ["normal_font_size", "italics_font_size"]: dlg_text.add_theme_font_size_override(k, fs)
-	dock_margin.add_theme_constant_override("margin_left", int(ml)); dock_margin.add_theme_constant_override("margin_right", 12)
+	# un solo cuerpo de letra para todo el texto corrido (diálogo, narrador, respuestas, avisos, paneles)
+	var fs := body_fs()
+	for r in [dlg_text, note_l, info_text, pick_text, prompt_l]:
+		for k in ["normal_font_size", "italics_font_size", "bold_font_size"]: r.add_theme_font_size_override(k, fs)
+	dock_margin.add_theme_constant_override("margin_left", int(ml + safe.x)); dock_margin.add_theme_constant_override("margin_right", int(12 + safe.z))
 	_dock_bottom()
 	info.custom_minimum_size.x = minf(size.x - 40.0, 600.0)
 	# los textos enriquecidos conocen su anchura de antemano: si no, al mostrarse calculan su altura con anchura cero
@@ -543,12 +589,16 @@ func _layout() -> void:
 	t_title.add_theme_font_size_override("font_size", int(clampf(minf(size.x * 0.07, size.y * 0.16), 34, 76)))
 	# la pizarra deja sitio debajo para el cuadro de diálogo (en pantallas bajas se encoge)
 	_slate_w = _slate_want(); _slate_size(_slate_w)
+	# el inventario también respeta la muesca y la barra de gestos
+	var jm := journal.get_child(1) as MarginContainer
+	jm.add_theme_constant_override("margin_left", int(20 + safe.x)); jm.add_theme_constant_override("margin_right", int(20 + safe.z))
+	jm.add_theme_constant_override("margin_top", int(10 + safe.y)); jm.add_theme_constant_override("margin_bottom", int(10 + safe.w))
 	j_split.vertical = port or size.x < 700
 	var jn := size.x < 640
-	j_close.text = "×" if jn else T("Cerrar")
-	j_close.add_theme_font_override("font", F_FELL if jn else caps); j_close.add_theme_font_size_override("font_size", 30 if jn else 15)
+	j_close.text = "×" if jn else T("Cerrar").to_upper()
+	j_close.add_theme_font_override("font", head if jn else caps); j_close.add_theme_font_size_override("font_size", 30 if jn else FS_BTN)
 	j_close.custom_minimum_size = Vector2(48, 44) if jn else Vector2(0, 44)
-	for k in j_tabs: j_tabs[k].add_theme_font_size_override("font_size", 14 if jn else 16)
+	for k in j_tabs: j_tabs[k].add_theme_font_size_override("font_size", FS_BTN)
 	j_ls.custom_minimum_size = Vector2(size.x - 40, minf(190, size.y * 0.3)) if j_split.vertical else Vector2(clampf(size.x * 0.32, 230, 320), 120)
 	# menú: en un móvil apaisado, título a la izquierda y botones a la derecha
 	var wide_menu := _wide_menu()
@@ -614,8 +664,8 @@ func _menu_bw() -> float:
 
 func _dock_bottom() -> void:
 	var b := 12.0
-	if touch and port and not dlg_open and not picking: b = 190.0
-	dock_margin.add_theme_constant_override("margin_bottom", int(b))
+	if _pad_on and port: b = 190.0
+	dock_margin.add_theme_constant_override("margin_bottom", int(b + safe.w))
 
 func _top_y() -> float:
 	if size.x < 640: return hud_card.position.y + hud_card.size.y + strip_rect.size.y + 22
@@ -623,8 +673,12 @@ func _top_y() -> float:
 	if hud.visible: y = maxf(y, hud_card.position.y + hud_card.size.y + 8)
 	return y
 
+var _pad_on := false      # los controles táctiles están a la vista: el texto les deja sitio
+
 func _process(dt: float) -> void:
 	tick.emit(dt)
+	var po := touch and pad != null and pad.controls_on()
+	if po != _pad_on: _pad_on = po; _layout()
 	if fade_r.color.a != _fade_to:
 		fade_r.color.a = move_toward(fade_r.color.a, _fade_to, dt * _fade_sp)
 	fade_r.visible = fade_r.color.a > 0.001
@@ -649,6 +703,9 @@ func _process(dt: float) -> void:
 		var mid := (_eye_h if _eye_h > 0.0 else size.y) * 0.5
 		if App.g != null and App.g.world != null and App.g.world.eye_t > 0.5 and info.position.y + info.size.y > mid - 34.0:
 			info.position.y = mid + 40.0
+		# con la venda en una pantalla baja, el panel va abajo: el círculo que se palpa queda libre
+		elif blind.visible and compact:
+			info.position.y = size.y - info.size.y - 12.0
 		else: ty += info.size.y + 8
 	if note_box.visible:
 		note_box.reset_size(); note_box.position = Vector2((size.x - note_box.size.x) / 2.0, ty)
@@ -663,12 +720,12 @@ func _process(dt: float) -> void:
 			dlg_text.visible = false; _squeezed = true
 		if _slate_side():
 			slate_box.position = Vector2(12.0, maxf(top, top + (size.y - top - slate_box.size.y) * 0.5))
-			if int(dock_margin.get_theme_constant("margin_left")) != int(24.0 + _slate_w + 24.0): _layout()
+			if int(dock_margin.get_theme_constant("margin_left")) != int(24.0 + _slate_w + 24.0 + safe.x): _layout()
 		else:
 			var sy := maxf((size.y - slate_box.size.y) * 0.3, top)
 			if dlg.visible or picking: sy = clampf(top + (_dock_top() - 8.0 - top - slate_box.size.y) * 0.5, top, maxf(top, _dock_top() - 8.0 - slate_box.size.y))
 			slate_box.position = Vector2((size.x - slate_box.size.x) / 2.0, maxf(6.0, sy))
-	elif int(dock_margin.get_theme_constant("margin_left")) != 12: _layout()
+	elif int(dock_margin.get_theme_constant("margin_left")) != int(12 + safe.x): _layout()
 	if prompt_box.visible:
 		prompt_box.reset_size(); prompt_box.position = Vector2((size.x - prompt_box.size.x) / 2.0, size.y * 0.80 - prompt_box.size.y)
 	keys_box.reset_size(); keys_box.position = Vector2(size.x - keys_box.size.x - 14, size.y - keys_box.size.y - 12)
@@ -704,6 +761,16 @@ func blindfold(on: bool) -> void:
 	var tw := create_tween(); var m := blind.material as ShaderMaterial
 	tw.tween_method(func(v): m.set_shader_parameter("alpha", v), 0.0 if on else 1.0, 1.0 if on else 0.0, 0.6)
 	if not on: tw.tween_callback(func(): blind.visible = false)
+
+# al empezar un capítulo no queda nada del anterior: ni un bloque de diálogo abierto (que ocultaba la palanca
+# táctil), ni paneles, pizarras, venda o negro
+func reset_scene() -> void:
+	close_dlg(); panel_info(null); note_box.visible = false; _note_t = 0.0
+	if slate_box.visible: slate(false)
+	blind.visible = false; black.visible = false; tally_l.visible = false; caption_l.visible = false
+	split.visible = false
+	if App.g != null: App.g.force_world = false
+	choosing = false; picking = false; pick.visible = false; _n_opts = 0; _sel = -1
 
 func blackout(on: bool, sec := 0.6) -> void:
 	if auto: return
@@ -753,16 +820,16 @@ func caption(text: String, dir: float) -> void:
 # pliega; y si ni así, la lista se desliza con un aviso. Nunca queda una opción fuera de la pantalla.
 func _fit_choices() -> void:
 	var avail := size.y - _top_y() - 12.0 - 30.0
-	var head := dlg_head.size.y + 4.0 if dlg_head.visible else 0.0
+	var top_h := dlg_head.size.y + 4.0 if dlg_head.visible else 0.0
 	var ch := dlg_choices.get_combined_minimum_size().y
 	_fit_n += 1
 	# las filas tardan un par de fotogramas en conocer su anchura (y su altura real)
 	if _fit_n < 4 or dlg_choices.size.x < 100.0: return
 	if dlg_text.visible:
 		var th := dlg_text.get_content_height() + 4.0
-		if head + th + ch > avail: dlg_text.visible = false
-		else: head += th
-	var room := maxf(avail - head - 20.0, 90.0)
+		if top_h + th + ch > avail: dlg_text.visible = false
+		else: top_h += th
+	var room := maxf(avail - top_h - 20.0, 90.0)
 	var want := minf(ch, room)
 	if absf(dlg_scroll.custom_minimum_size.y - want) > 0.5: dlg_scroll.custom_minimum_size.y = want
 	var more := ch > room + 1.0
@@ -785,8 +852,8 @@ func toast(kind: String, small: String, text: String) -> void:
 	s.border_color = {frag = App.INK, her = App.HERESY, bad = App.BAD, good = App.GOOD}.get(kind, App.ACC)
 	p.add_theme_stylebox_override("panel", s)
 	var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", -2); p.add_child(v)
-	v.add_child(_lbl(T(small).to_upper(), caps, 11, App.SOFT))
-	var tl := _lbl(T(text), serif, 18, App.INK); tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tl.custom_minimum_size.x = minf(300, size.x * 0.5); v.add_child(tl)
+	v.add_child(_lbl(T(small).to_upper(), caps, FS_LABEL, App.SOFT))
+	var tl := _lbl(T(text), serif, FS_SMALL, App.INK); tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tl.custom_minimum_size.x = minf(300, size.x * 0.5); v.add_child(tl)
 	toasts.add_child(p)
 	while toasts.get_child_count() > (2 if compact else 4): toasts.get_child(0).free()
 	p.modulate.a = 0.0; p.modulate = Color(1.25, 1.25, 1.25, 0.0)
@@ -890,8 +957,9 @@ func _show_block(who: String, text: String, cont := false) -> void:
 	var body := fmt(text)
 	var tc := App.INK
 	if cls == "narr":
+		# el narrador va en la misma letra (cursiva) y al mismo cuerpo que los demás: nada salta de tamaño
 		body = "[center]" + fmt(text, "color=" + App.HEX_ACC) + "[/center]"; tc = Color("2a3540")
-		dlg_text.add_theme_font_override("normal_font", F_FELL_IT)
+		dlg_text.add_theme_font_override("normal_font", serif_it)
 	elif cls == "inner":
 		body = fmt(text, "color=#17212b"); tc = col
 		dlg_text.add_theme_font_override("normal_font", serif_it)
@@ -966,8 +1034,7 @@ func _more(on: bool) -> void:
 # Un parlamento largo se parte en páginas breves (por frases, y si hace falta por incisos o palabras)
 # que siempre caben en pantalla, sea cual sea el tamaño de letra.
 func _dlg_font(cls: String) -> Font:
-	if cls == "narr": return F_FELL_IT
-	if cls == "inner": return serif_it
+	if cls == "narr" or cls == "inner": return serif_it
 	return serif
 
 func _text_h(t: String, cls: String) -> float:
@@ -1234,9 +1301,9 @@ func _lam_build() -> void:
 	lam_split = BoxContainer.new(); lam_split.add_theme_constant_override("separation", 14); lam_split.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(lam_split)
 	lam_board = SlateBoard.new(); lam_board.font = serif_it; lam_board.mouse_filter = Control.MOUSE_FILTER_IGNORE; lam_split.add_child(lam_board)
 	lam_board.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	lam_cap = _lbl("", serif_it, 21, App.INK); lam_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lam_cap = _lbl("", serif_it, BODY, App.INK); lam_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lam_cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; lam_cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER; lam_split.add_child(lam_cap)
-	lam_hint = _lbl("", caps, 13, App.ACC); lam_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lam_hint = _lbl("", caps, FS_LABEL, App.ACC); lam_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lam_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); lam_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN; lam_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	lam_hint.offset_right = -18; lam_hint.offset_bottom = -12; lam_box.add_child(lam_hint)
 
@@ -1280,7 +1347,7 @@ func lamina(id: String) -> void:
 		sbw = minf(minf(640.0, size.x - 40.0), (size.y - 230.0) * 640.0 / 420.0)
 		lam_cap.custom_minimum_size.x = minf(maxf(sbw, size.x * 0.8), 640.0)
 		lam_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lam_cap.add_theme_font_size_override("font_size", 19 if compact else 21)
+	lam_cap.add_theme_font_size_override("font_size", body_fs())
 	lam_board.custom_minimum_size = Vector2(sbw, sbw * 420.0 / 640.0)
 	lam_cap.text = T(L.caption)
 	lam_hint.text = (T("toca para continuar  ›") if touch else ("%s  ›  %s" % [Glyphs.name_of("advance").to_lower(), T("continuar")])).to_upper()
@@ -1318,10 +1385,10 @@ func show_doc(title_text: String, paras: Array) -> void:
 	var c := CenterContainer.new(); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(c)
 	var card := PanelContainer.new(); card.add_theme_stylebox_override("panel", _card(App.CARD, 26, 18)); c.add_child(card)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); card.add_child(v)
-	var h := _lbl(T(title_text), F_FELL, 30, App.INK); h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.custom_minimum_size.x = minf(size.x - 100, 680); v.add_child(h)
+	var h := _lbl(T(title_text), head, FS_HEAD, App.INK); h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.custom_minimum_size.x = minf(size.x - 100, 680); v.add_child(h)
 	for p in paras:
-		var r := _rich(20, App.INK); r.text = fmt(T(p)); r.custom_minimum_size.x = minf(size.x - 100, 680); v.add_child(r)
-	var b := _btn(T("Volver"), "primary", 15, 46); b.pressed.connect(func(): Snd.sfx("ui"); doc_closed.emit()); v.add_child(b)
+		var r := _rich(body_fs(), App.INK); r.text = fmt(T(p)); r.custom_minimum_size.x = minf(size.x - 100, 680); v.add_child(r)
+	var b := _btn(T("Volver").to_upper(), "primary", FS_BTN, 46); b.pressed.connect(func(): Snd.sfx("ui"); doc_closed.emit()); v.add_child(b)
 	b.grab_focus()
 	await doc_closed
 	doc_box.queue_free(); doc_box = null
@@ -1352,10 +1419,10 @@ func j_cycle(d: int) -> void:
 	j_tab(ids[(ids.find(_tab) + d + ids.size()) % ids.size()]); Snd.sfx("page")
 
 func _j_head(t: String) -> void:
-	var l := _lbl(t.to_upper(), caps, 12, App.ACC); j_list.add_child(l)
+	var l := _lbl(t.to_upper(), caps, FS_LABEL, App.ACC); j_list.add_child(l)
 
 func _j_item(text: String, have: bool, cb: Callable) -> Button:
-	var b := _btn(text, "flat", 18, 42)
+	var b := _btn(text, "flat", FS_SMALL, 42)
 	b.add_theme_font_override("font", serif if have else serif_it)
 	if not have:
 		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, App.FAINT)
@@ -1366,15 +1433,15 @@ func _j_item(text: String, have: bool, cb: Callable) -> Button:
 func _j_clear(c: Node) -> void:
 	for k in c.get_children(): k.free()
 
-func _j_text(sec: String, head: String, paras: Array, missing := "") -> void:
+func _j_text(sec: String, heading: String, paras: Array, missing := "") -> void:
 	_j_clear(j_body)
-	j_body.add_child(_lbl(sec.to_upper(), caps, 12, App.ACC))
-	if head != "":
-		var h := _lbl(head, F_FELL, 30, App.INK); h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; j_body.add_child(h)
+	j_body.add_child(_lbl(sec.to_upper(), caps, FS_LABEL, App.ACC))
+	if heading != "":
+		var h := _lbl(heading, head, FS_HEAD, App.INK); h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; j_body.add_child(h)
 	for p in paras:
-		var r := _rich(21, App.INK); r.text = fmt(Glyphs.fill(p)); r.add_theme_constant_override("line_separation", 6); j_body.add_child(r)
+		var r := _rich(body_fs(), App.INK); r.text = fmt(Glyphs.fill(p)); r.add_theme_constant_override("line_separation", 6); j_body.add_child(r)
 	if missing != "":
-		var r := _rich(20, App.SOFT, serif_it); r.text = missing; j_body.add_child(r)
+		var r := _rich(body_fs(), App.SOFT, serif_it); r.text = missing; j_body.add_child(r)
 
 func j_tab(tab: String) -> void:
 	_tab = tab
@@ -1398,7 +1465,7 @@ func j_tab(tab: String) -> void:
 			var sec := ("Parte I · Este mundo" if n <= 12 else "Parte II · Otros mundos") + " — § %d" % n
 			if S.frags.has(str(n)): _j_text(sec, f.title, f.text)
 			else: _j_text(sec, f.title, [], "Esta sección aún no ha sido escrita. " + f.hint)
-		var info_l := _lbl(T("%d de 22 secciones recuperadas") % S.frags.size(), serif_it, 16, App.SOFT); j_list.add_child(info_l)
+		var info_l := _lbl(T("%d de 22 secciones recuperadas") % S.frags.size(), serif_it, FS_SMALL, App.SOFT); j_list.add_child(info_l)
 		for i in F.size():
 			if i == 0: _j_head("Parte I — Este mundo")
 			if i == 12: _j_head("Parte II — Otros mundos")
@@ -1434,7 +1501,7 @@ func j_tab(tab: String) -> void:
 func _j_people(S: Dictionary) -> void:
 	var P: Dictionary = App.g.book.get("people", {})
 	_j_head(T("Tu figura"))
-	var r := _rich(18, App.INK)
+	var r := _rich(FS_SMALL, App.INK)
 	r.text = T("Un [b]Cuadrado[/b]: cuatro lados iguales, cuatro ángulos rectos. Clase profesional. Tus hijos son Pentágonos; tus nietos, Hexágonos.") + "\n\n[color=#4a5761][i]" + T("Mujeres (líneas) · Isósceles · Equiláteros · ") + "[/i][/color][b]" + T("Cuadrados") + "[/b][color=#4a5761][i] · " + T("Pentágonos · Hexágonos… · Círculos") + "[/i][/color]"
 	j_list.add_child(r)
 	var inv: Dictionary = S.get("inv", {})
@@ -1442,14 +1509,14 @@ func _j_people(S: Dictionary) -> void:
 		_j_head(T("Lo que llevas"))
 		var names := {estilete = "El estilete del calderero"}
 		for k in inv:
-			var l := _lbl(T(names.get(k, k)), serif_it, 17, App.INK); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; j_list.add_child(l)
-	j_body.add_child(_lbl(T("PERSONAS").to_upper(), caps, 12, App.ACC))
-	j_body.add_child(_lbl(T("Quién te recuerda, y cómo"), F_FELL, 30, App.INK))
+			var l := _lbl(T(names.get(k, k)), serif_it, FS_SMALL, App.INK); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; j_list.add_child(l)
+	j_body.add_child(_lbl(T("PERSONAS").to_upper(), caps, FS_LABEL, App.ACC))
+	j_body.add_child(_lbl(T("Quién te recuerda, y cómo"), head, FS_HEAD, App.INK))
 	for id in P:
 		var lv := clampi(int(S.get("rel", {}).get(id, 0)), -2, 2)
 		var row := VBoxContainer.new(); row.add_theme_constant_override("separation", 0); j_body.add_child(row)
-		row.add_child(_lbl(String(P[id].name).to_upper(), caps, 13, App.INK))
-		var ds := _lbl(P[id].lv.get(str(lv), ""), serif_it, 19, App.SOFT); ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; row.add_child(ds)
+		row.add_child(_lbl(String(P[id].name).to_upper(), caps, FS_LABEL, App.INK))
+		var ds := _lbl(P[id].lv.get(str(lv), ""), serif_it, FS_SMALL, App.SOFT); ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; row.add_child(ds)
 
 # la tabla de analogías (S-05, T-04): se rellena sola a medida que se vive cada mundo. Las celdas nuevas
 # se escriben con una animación de pluma al abrir la pestaña; la fila «desde arriba» son dibujos en bucle
@@ -1457,11 +1524,11 @@ func _j_ledger(S: Dictionary) -> void:
 	var L: Dictionary = App.g.book.get("ledger", {})
 	var got: Dictionary = S.get("ledger", {})
 	_j_head(T("La tabla de analogías"))
-	var r := _rich(18, App.INK, serif_it, serif)
+	var r := _rich(FS_SMALL, App.INK, serif_it, serif)
 	r.text = fmt(T("Lo que cada mundo ve, y lo que no puede ver. Las casillas se escriben solas, en el momento en que lo vives.")) + "\n\n[color=#4a5761]" + T("%d casillas de 29") % got.size() + "[/color]"
 	j_list.add_child(r)
 	if L.is_empty(): return
-	j_body.add_child(_lbl(T("ANALOGÍAS"), caps, 12, App.ACC))
+	j_body.add_child(_lbl(T("ANALOGÍAS"), caps, FS_LABEL, App.ACC))
 	# sitio para la tabla: si no caben cinco columnas legibles, cada mundo va en su propia ficha
 	var avail := size.x - 56.0 - (0.0 if j_split.vertical else j_ls.custom_minimum_size.x + 24.0)
 	if avail < 640.0: _j_ledger_cards(L, got); return
@@ -1472,11 +1539,11 @@ func _j_ledger(S: Dictionary) -> void:
 	grid.add_child(Control.new())
 	for c in L.cols:
 		var h := VBoxContainer.new(); h.add_theme_constant_override("separation", -2)
-		var n := _lbl(T(c.name), caps, 12, App.INK); n.custom_minimum_size.x = cw; n.autowrap_mode = TextServer.AUTOWRAP_WORD; h.add_child(n)
-		h.add_child(_lbl(c.sub, serif_it, 14, App.SOFT)); grid.add_child(h)
+		var n := _lbl(T(c.name), caps, FS_LABEL, App.INK); n.custom_minimum_size.x = cw; n.autowrap_mode = TextServer.AUTOWRAP_WORD; h.add_child(n)
+		h.add_child(_lbl(c.sub, serif_it, FS_SMALL, App.SOFT)); grid.add_child(h)
 	var delay := 0.0
 	for row in L.rows:
-		var rn := _lbl(T(row.name), serif_it, 15, App.SOFT); rn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; rn.custom_minimum_size.x = cw * 0.9
+		var rn := _lbl(T(row.name), serif_it, FS_SMALL, App.SOFT); rn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; rn.custom_minimum_size.x = cw * 0.9
 		grid.add_child(rn)
 		for c in L.cols:
 			var id: String = c.id + "." + row.id
@@ -1488,7 +1555,7 @@ func _j_ledger(S: Dictionary) -> void:
 				var an := LedgerAnim.new(); an.kind = v.anim; an.custom_minimum_size = Vector2(minf(cw, 96.0), 60); grid.add_child(an)
 				if fresh: an.modulate.a = 0.0; create_tween().tween_property(an, "modulate:a", 1.0, 0.8).set_delay(delay); delay += 0.5
 			else:
-				var l := _lbl(T(str(v)) if have else "· · ·", serif if have else serif_it, 17, App.INK if have else App.FAINT)
+				var l := _lbl(T(str(v)) if have else "· · ·", serif if have else serif_it, FS_SMALL, App.INK if have else App.FAINT)
 				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = cw; grid.add_child(l)
 				if fresh:
 					l.visible_ratio = 0.0
@@ -1503,7 +1570,7 @@ func _j_ledger_cards(L: Dictionary, got: Dictionary) -> void:
 		var card := PanelContainer.new(); card.add_theme_stylebox_override("panel", _card(Color(App.CARD, 0.7), 14, 10, 1, 0)); j_body.add_child(card)
 		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); card.add_child(v)
 		var hh := HBoxContainer.new(); hh.add_theme_constant_override("separation", 10); v.add_child(hh)
-		hh.add_child(_lbl(T(c.name).to_upper(), caps, 14, App.INK)); hh.add_child(_lbl(c.sub, serif_it, 16, App.SOFT))
+		hh.add_child(_lbl(T(c.name).to_upper(), caps, FS_LABEL, App.INK)); hh.add_child(_lbl(c.sub, serif_it, FS_SMALL, App.SOFT))
 		for row in L.rows:
 			var id: String = c.id + "." + row.id
 			var val = L.cells.get(id, null)
@@ -1511,12 +1578,12 @@ func _j_ledger_cards(L: Dictionary, got: Dictionary) -> void:
 			var have := got.has(id)
 			var fresh := have and int(got[id]) == 1
 			var r := HBoxContainer.new(); r.add_theme_constant_override("separation", 10); v.add_child(r)
-			var rn := _lbl(T(row.name), serif_it, 15, App.SOFT); rn.custom_minimum_size.x = 108; rn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; r.add_child(rn)
+			var rn := _lbl(T(row.name), serif_it, FS_SMALL, App.SOFT); rn.custom_minimum_size.x = 108; rn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; r.add_child(rn)
 			var cell: Control
 			if val is Dictionary and have:
 				var an := LedgerAnim.new(); an.kind = val.anim; an.custom_minimum_size = Vector2(96, 56); cell = an
 			else:
-				var l := _lbl(T(str(val)) if have else "· · ·", serif if have else serif_it, 17, App.INK if have else App.FAINT)
+				var l := _lbl(T(str(val)) if have else "· · ·", serif if have else serif_it, FS_SMALL, App.INK if have else App.FAINT)
 				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cell = l
 			r.add_child(cell)
 			if fresh:
@@ -1528,13 +1595,13 @@ func _j_ledger_cards(L: Dictionary, got: Dictionary) -> void:
 # historial (T-09): las últimas intervenciones, con el nombre y el color de quien habló
 func _j_history() -> void:
 	_j_head(T("Lo último que se dijo"))
-	var info_l := _lbl(T("%d intervenciones") % history.size(), serif_it, 16, App.SOFT); j_list.add_child(info_l)
-	j_body.add_child(_lbl(T("HISTORIAL"), caps, 12, App.ACC))
+	var info_l := _lbl(T("%d intervenciones") % history.size(), serif_it, FS_SMALL, App.SOFT); j_list.add_child(info_l)
+	j_body.add_child(_lbl(T("HISTORIAL"), caps, FS_LABEL, App.ACC))
 	if history.is_empty():
-		var r := _rich(20, App.SOFT, serif_it); r.text = T("Aún no ha hablado nadie."); j_body.add_child(r); return
+		var r := _rich(body_fs(), App.SOFT, serif_it); r.text = T("Aún no ha hablado nadie."); j_body.add_child(r); return
 	for h in history.slice(maxi(0, history.size() - HISTORY_MAX)):
 		var sp := _speaker(h.who)
-		var r := _rich(19, App.INK)
+		var r := _rich(body_fs(), App.INK); r.add_theme_font_size_override("bold_font_size", FS_LABEL)
 		var nm: String = sp.get("name", "")
 		var col := App.inked(Color(sp.color), 0.46).to_html(false) if sp.has("color") else "4a5761"
 		var body := fmt(h.text)
@@ -1574,7 +1641,7 @@ func show_menu(items: Array, chapters: Array, max_ch: int, on_chapter: Callable)
 			b.custom_minimum_size.y = bh + 18.0
 			for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 				var sb: StyleBox = b.get_theme_stylebox(st).duplicate(); sb.content_margin_bottom = 26; b.add_theme_stylebox_override(st, sb)
-			var sl := _lbl(T(parts[1]), serif_it, 15, App.CARD if k == 0 else App.SOFT); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			var sl := _lbl(T(parts[1]), serif_it, FS_SMALL, App.CARD if k == 0 else App.SOFT); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; sl.clip_text = true
 			sl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); sl.offset_left = 12; sl.offset_right = -12; sl.offset_top = -27; sl.offset_bottom = -7
 			b.add_child(sl)
@@ -1585,7 +1652,7 @@ func show_menu(items: Array, chapters: Array, max_ch: int, on_chapter: Callable)
 		var tw := b.create_tween(); tw.tween_interval(0.25 + 0.08 * k); tw.tween_property(b, "modulate:a", 1.0, 0.35)
 	menu_btns.add_child(chs)
 	for i in chapters.size():
-		var b := _btn(T(chapters[i]), "flat", 14, 40); b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var b := _btn(T(chapters[i]).to_upper(), "flat", FS_BTN, 40); b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.disabled = i > max_ch; b.pressed.connect(func(): Snd.sfx("pick"); on_chapter.call(i)); chs.add_child(b)
 	if menu_opts != null: menu_opts.get_parent().remove_child(menu_opts); menu_opts.queue_free()
 	var opts := HFlowContainer.new(); opts.alignment = FlowContainer.ALIGNMENT_CENTER; opts.custom_minimum_size.x = minf(bw, 320.0)
@@ -1653,8 +1720,8 @@ class ChoiceRow extends PanelContainer:
 		mouse_default_cursor_shape = Control.CURSOR_ARROW if lock else Control.CURSOR_POINTING_HAND
 		var e := StyleBoxEmpty.new(); e.content_margin_left = 40; e.content_margin_right = 10; e.content_margin_top = 9; e.content_margin_bottom = 9
 		add_theme_stylebox_override("panel", e)
-		var r := ui._rich(20 if ui.compact else 21, App.FAINT if lock else App.INK)
-		r.add_theme_font_size_override("bold_font_size", 12)
+		var r := ui._rich(ui.body_fs(), App.FAINT if lock else App.INK)
+		r.add_theme_font_size_override("bold_font_size", FS_LABEL)
 		r.text = bb; add_child(r)
 		custom_minimum_size.y = 46 if ui.compact else 50
 		mouse_entered.connect(func(): _hover = true; queue_redraw())
@@ -1695,7 +1762,7 @@ class OptCard extends PanelContainer:
 		elif o.has("sil"):
 			# una silueta o una sucesión de secciones (C8-05), con su rótulo debajo
 			custom_minimum_size = Vector2(150, 104); add_theme_stylebox_override("panel", ui._card(Color("fffaf0"), 6, 6, 2, 0))
-			var l := ui._lbl(ui.T(str(o.label)), ui.serif_it, 14, App.INK); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			var l := ui._lbl(ui.T(str(o.label)), ui.serif_it, FS_SMALL, App.INK); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 138; l.size_flags_vertical = Control.SIZE_SHRINK_END
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(l)
 		elif o.has("circle"):
@@ -1708,8 +1775,8 @@ class OptCard extends PanelContainer:
 			var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", -1); v.alignment = BoxContainer.ALIGNMENT_CENTER; add_child(v)
 			if o.has("icon"):
 				var ic := PolyIcon.new(); ic.kind = o.icon; ic.custom_minimum_size = Vector2(28, 28); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(ic)
-			var l := ui._lbl(ui.T(str(o.label)), ui.serif, 18, App.INK); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
-			var s := ui._lbl(ui.T(str(o.get("sub", str(i + 1)))), ui.caps, 11, App.SOFT); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
+			var l := ui._lbl(ui.T(str(o.label)), ui.serif, FS_SMALL, App.INK); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+			var s := ui._lbl(ui.T(str(o.get("sub", str(i + 1)))), ui.caps, FS_LABEL, App.SOFT); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
 		mouse_entered.connect(func(): _hover = true; queue_redraw())
 		mouse_exited.connect(func(): _hover = false; _ui.press_up(self); queue_redraw())
 	func _draw() -> void:

@@ -19,7 +19,7 @@ func _box(size: Vector3, pos: Vector3, m: Material, rot := 0.0) -> MeshInstance3
 	return mi
 
 func _text(t: String, pos: Vector3, px: float, col: Color, italic := false, rot := 0.0, w := 0.0) -> Label3D:
-	var l := Label3D.new(); l.text = t; l.font = UIRoot.F_FELL_IT if italic else UIRoot.F_FELL; l.font_size = 64
+	var l := Label3D.new(); l.text = t; l.font = UIRoot.F_SERIF_IT if italic else UIRoot.F_SERIF; l.font_size = 64
 	l.pixel_size = px; l.modulate = col; l.shaded = false; l.double_sided = true; l.outline_size = 0
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if w > 0.0: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.width = w

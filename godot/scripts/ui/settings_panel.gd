@@ -19,7 +19,7 @@ func _ready() -> void:
 	var c := CenterContainer.new(); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; c.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.add_child(c)
 	var card := PanelContainer.new(); card.add_theme_stylebox_override("panel", ui._card(App.CARD, 22, 16)); c.add_child(card)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); card.add_child(v)
-	title_l = ui._lbl("", ui.caps, 15, App.ACC); title_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(title_l)
+	title_l = ui._lbl("", ui.caps, ui.FS_LABEL, App.ACC); title_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(title_l)
 	list = GridContainer.new(); list.add_theme_constant_override("h_separation", 8); list.add_theme_constant_override("v_separation", 6); v.add_child(list)
 	_ink(sc)
 
@@ -39,7 +39,7 @@ func _w() -> float:
 	return clampf((ui.size.x - 120.0) / 2.0, 220.0, 340.0) if list.columns == 2 else clampf(ui.size.x - 80, 260, 420)
 
 func _add(text: String, cb: Callable, kind := "ghost") -> Button:
-	var b := ui._btn(text, kind, 14, 42.0 if ui.compact else 46.0)
+	var b := ui._btn(text.to_upper(), kind, ui.FS_BTN, 42.0 if ui.compact else 46.0)
 	b.custom_minimum_size.x = _w()
 	b.pressed.connect(func(): Snd.sfx("ui"); cb.call(b))
 	list.add_child(b)
@@ -115,11 +115,11 @@ func _vol(key: String, label: String) -> void:
 	var sb := StyleBoxFlat.new(); sb.bg_color = Color(App.CARD, 0.94); sb.border_color = App.LINE; sb.set_border_width_all(1); sb.set_corner_radius_all(3)
 	sb.content_margin_left = 16; sb.content_margin_right = 16; row.add_theme_stylebox_override("panel", sb)
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); row.add_child(h)
-	var l := ui._lbl(ui.T(label), ui.caps, 14, App.INK); l.custom_minimum_size.x = 96; h.add_child(l)
+	var l := ui._lbl(ui.T(label), ui.caps, ui.FS_LABEL, App.INK); l.custom_minimum_size.x = 96; h.add_child(l)
 	var sl := HSlider.new(); sl.min_value = 0; sl.max_value = 100; sl.step = 10; sl.value = round(float(App.cfg.get(key, 1.0)) * 100.0)
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER; sl.custom_minimum_size.y = 32
 	sl.focus_mode = Control.FOCUS_ALL; _style_slider(sl); h.add_child(sl)
-	var pct := ui._lbl("", ui.caps, 14, App.SOFT); pct.custom_minimum_size.x = 52; pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(pct)
+	var pct := ui._lbl("", ui.caps, ui.FS_LABEL, App.SOFT); pct.custom_minimum_size.x = 52; pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(pct)
 	var upd := func(v: float): pct.text = "%d %%" % int(v)
 	upd.call(sl.value)
 	sl.value_changed.connect(func(v: float):
@@ -160,7 +160,7 @@ func _lang() -> void:
 			if l == I18n.lang: _main(); return
 			# el idioma cambia el libro entero: se aplica volviendo al menú (la partida se guarda por capítulos)
 			ui.close_settings(); App.pending_start = -1; get_tree().reload_current_scene())
-	var r := ui._lbl(ui.T("El cambio de idioma vuelve al menú principal."), ui.serif_it, 15, App.SOFT); r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var r := ui._lbl(ui.T("El cambio de idioma vuelve al menú principal."), ui.serif_it, ui.FS_SMALL, App.SOFT); r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	r.custom_minimum_size.x = 300; list.add_child(r)
 	_back()
 
@@ -168,14 +168,14 @@ func _keys() -> void:
 	_clear("keys"); title_l.text = ui.T("TECLAS")
 	for a in Keys.REBIND:
 		var b := _add("", func(btn): _listen(a, btn))
-		b.text = "%s:  %s" % [ui.T(Keys.LABEL[a]), Keys.key_name(a)]
+		b.text = ("%s:  %s" % [ui.T(Keys.LABEL[a]), Keys.key_name(a)]).to_upper()
 	_add(ui.T("Restablecer las teclas"), func(_b): Keys.reset_bindings(); _keys())
 	_add(ui.T("Volver"), func(_b): _controls(), "primary")
 	ui.focus_first()
 
 func _listen(action: String, b: Button) -> void:
 	_wait_key = action; _wait_btn = b
-	b.text = "%s:  %s" % [ui.T(Keys.LABEL[action]), ui.T("pulsa una tecla…  (Esc cancela)")]
+	b.text = ("%s:  %s" % [ui.T(Keys.LABEL[action]), ui.T("pulsa una tecla…  (Esc cancela)")]).to_upper()
 
 func _unhandled_input(ev: InputEvent) -> void:
 	# «atrás» sube un nivel: de un grupo a la lista de ajustes, y de ahí fuera

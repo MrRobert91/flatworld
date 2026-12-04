@@ -4436,7 +4436,7 @@ msgstr ""
 msgid "activado"
 msgstr ""
 
-#: scripts/game.gd:375 scripts/ui.gd:15
+#: scripts/game.gd:375 scripts/ui.gd:14
 msgid "Tú"
 msgstr ""
 
@@ -4472,7 +4472,7 @@ msgstr ""
 msgid "Prefacio"
 msgstr ""
 
-#: scripts/main.gd:108 scripts/main.gd:130 scripts/ui.gd:1324 scripts/ui.gd:1555 …
+#: scripts/main.gd:108 scripts/main.gd:130 scripts/ui.gd:1391 scripts/ui.gd:1622 …
 msgid "Volver"
 msgstr ""
 
@@ -4492,63 +4492,63 @@ msgstr ""
 msgid "¿BORRAR LA PARTIDA %d Y EMPEZAR? PULSA OTRA VEZ"
 msgstr ""
 
-#: scripts/main.gd:179
+#: scripts/main.gd:180
 msgid "Fin de la demostración"
 msgstr ""
 
-#: scripts/main.gd:179
+#: scripts/main.gd:180
 msgid "Aquí termina la demostración de *Planilandia*: el Prólogo y la Parte I."
 msgstr ""
 
-#: scripts/main.gd:180
+#: scripts/main.gd:181
 msgid "En el juego completo, el Cuadrado conoce el tiempo de los colores, el Templo, Linealandia y al Forastero de Espaciolandia, y el Consejo le pregunta hacia dónde cae Arriba."
 msgstr ""
 
-#: scripts/main.gd:181
+#: scripts/main.gd:182
 msgid "Si quieres seguirlo, añádelo a tu lista de deseos."
 msgstr ""
 
-#: scripts/main.gd:234 scripts/content/ch_a.gd:175 scripts/content/ch_a.gd:227 scripts/content/ch_b.gd:135 …
+#: scripts/main.gd:235 scripts/content/ch_a.gd:175 scripts/content/ch_a.gd:227 scripts/content/ch_b.gd:135 …
 msgid "Herejía"
 msgstr ""
 
-#: scripts/main.gd:234 scripts/content/ch_a.gd:624 scripts/content/ch_b.gd:200 scripts/content/ch_b.gd:368
+#: scripts/main.gd:235 scripts/content/ch_a.gd:624 scripts/content/ch_b.gd:200 scripts/content/ch_b.gd:368
 msgid "Cuestionar"
 msgstr ""
 
-#: scripts/main.gd:234 scripts/content/ch_b.gd:393
+#: scripts/main.gd:235 scripts/content/ch_b.gd:393
 msgid "Osadía"
 msgstr ""
 
-#: scripts/main.gd:234 scripts/content/ch_d.gd:411
+#: scripts/main.gd:235 scripts/content/ch_d.gd:411
 msgid "Atreverse"
 msgstr ""
 
-#: scripts/main.gd:234 scripts/content/ch_a.gd:326 scripts/content/ch_a.gd:697 scripts/content/ch_d.gd:442
+#: scripts/main.gd:235 scripts/content/ch_a.gd:326 scripts/content/ch_a.gd:697 scripts/content/ch_d.gd:442
 msgid "La verdad"
 msgstr ""
 
-#: scripts/main.gd:234 scripts/content/ch_b.gd:413
+#: scripts/main.gd:235 scripts/content/ch_b.gd:413
 msgid "Apelar"
 msgstr ""
 
-#: scripts/main.gd:235 scripts/content/ch_a.gd:625
+#: scripts/main.gd:236 scripts/content/ch_a.gd:625
 msgid "Obedecer"
 msgstr ""
 
-#: scripts/main.gd:235 scripts/content/ch_b.gd:270 scripts/content/ch_b.gd:488
+#: scripts/main.gd:236 scripts/content/ch_b.gd:270 scripts/content/ch_b.gd:488
 msgid "Ortodoxia"
 msgstr ""
 
-#: scripts/main.gd:235 scripts/content/ch_a.gd:326 scripts/content/ch_d.gd:442
+#: scripts/main.gd:236 scripts/content/ch_a.gd:326 scripts/content/ch_d.gd:442
 msgid "La mentira"
 msgstr ""
 
-#: scripts/main.gd:235 scripts/minigames/restraint.gd:10 scripts/content/ch_a.gd:626 scripts/content/ch_a.gd:697
+#: scripts/main.gd:236 scripts/minigames/restraint.gd:10 scripts/content/ch_a.gd:626 scripts/content/ch_a.gd:697
 msgid "Callar"
 msgstr ""
 
-#: scripts/main.gd:235 scripts/content/ch_c.gd:147
+#: scripts/main.gd:236 scripts/content/ch_c.gd:147
 msgid "Humildad"
 msgstr ""
 
@@ -5208,232 +5208,232 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-#: scripts/ui.gd:1398
-msgid "Parte I · Este mundo"
-msgstr ""
-
-#: scripts/ui.gd:1398
-msgid "Parte II · Otros mundos"
-msgstr ""
-
-#: scripts/ui.gd:1400
-msgid "Esta sección aún no ha sido escrita. "
-msgstr ""
-
-#: scripts/ui.gd:1401
-msgid "%d de 22 secciones recuperadas"
-msgstr ""
-
-#: scripts/ui.gd:1403
-msgid "Parte I — Este mundo"
-msgstr ""
-
-#: scripts/ui.gd:1404
-msgid "Parte II — Otros mundos"
-msgstr ""
-
-#: scripts/ui.gd:1410
-msgid "Notas al margen"
-msgstr ""
-
-#: scripts/ui.gd:1411
-msgid "Nota al margen"
-msgstr ""
-
-#: scripts/ui.gd:1419 scripts/ui.gd:1420
-msgid "Saber"
-msgstr ""
-
-#: scripts/ui.gd:1420
-msgid "Aún ignoras esto."
-msgstr ""
-
-#: scripts/ui.gd:1421
-msgid "Lo que sabes del mundo"
-msgstr ""
-
-#: scripts/ui.gd:1436
-msgid "Tu figura"
-msgstr ""
-
-#: scripts/ui.gd:1438
-msgid "Un [b]Cuadrado[/b]: cuatro lados iguales, cuatro ángulos rectos. Clase profesional. Tus hijos son Pentágonos; tus nietos, Hexágonos."
-msgstr ""
-
-#: scripts/ui.gd:1438
-msgid "Mujeres (líneas) · Isósceles · Equiláteros · "
-msgstr ""
-
-#: scripts/ui.gd:1438
-msgid "Cuadrados"
-msgstr ""
-
-#: scripts/ui.gd:1438
-msgid "Pentágonos · Hexágonos… · Círculos"
-msgstr ""
-
-#: scripts/ui.gd:1442
-msgid "Lo que llevas"
-msgstr ""
-
-#: scripts/ui.gd:1443 scripts/content/ch_a.gd:666
-msgid "El estilete del calderero"
-msgstr ""
-
-#: scripts/ui.gd:1446
-msgid "PERSONAS"
-msgstr ""
-
-#: scripts/ui.gd:1447
-msgid "Quién te recuerda, y cómo"
-msgstr ""
-
-#: scripts/ui.gd:1459
-msgid "La tabla de analogías"
-msgstr ""
-
-#: scripts/ui.gd:1461
-msgid "Lo que cada mundo ve, y lo que no puede ver. Las casillas se escriben solas, en el momento en que lo vives."
-msgstr ""
-
-#: scripts/ui.gd:1461
-msgid "%d casillas de 29"
-msgstr ""
-
-#: scripts/ui.gd:1464
-msgid "ANALOGÍAS"
-msgstr ""
-
-#: scripts/ui.gd:1530
-msgid "Lo último que se dijo"
-msgstr ""
-
-#: scripts/ui.gd:1531
-msgid "%d intervenciones"
-msgstr ""
-
-#: scripts/ui.gd:1532
-msgid "HISTORIAL"
-msgstr ""
-
-#: scripts/ui.gd:1534
-msgid "Aún no ha hablado nadie."
-msgstr ""
-
-#: scripts/ui.gd:1604
-msgid "Arrastra a la izquierda para moverte · toca para continuar"
-msgstr ""
-
-#: scripts/ui.gd:1605
-msgid "stick izquierdo · {act} interactuar y continuar · {view} vista · {journal} inventario"
-msgstr ""
-
-#: scripts/ui.gd:1606
-msgid "{move} / flechas · {act} interactuar · {advance} continuar · {view} vista · {journal} inventario"
-msgstr ""
-
-#: scripts/ui.gd:1607
-msgid "Una aventura narrativa. Se recomienda sonido."
-msgstr ""
-
-#: scripts/ui.gd:1635
-msgid "¿SEGURO? SE GUARDA POR CAPÍTULOS"
-msgstr ""
-
-#: scripts/ui.gd:17
-msgid "Lógica"
-msgstr ""
-
-#: scripts/ui.gd:18
-msgid "Decoro"
-msgstr ""
-
-#: scripts/ui.gd:19
-msgid "Asombro"
-msgstr ""
-
-#: scripts/ui.gd:20
-msgid "Recelo"
-msgstr ""
-
-#: scripts/ui.gd:356
-msgid "VISTA DEL PLANO"
-msgstr ""
-
-#: scripts/ui.gd:390
-msgid "desliza para ver más respuestas"
-msgstr ""
-
-#: scripts/ui.gd:422
-msgid "Manuscrito"
-msgstr ""
-
-#: scripts/ui.gd:422
-msgid "Saberes"
-msgstr ""
-
-#: scripts/ui.gd:422
-msgid "Analogías"
-msgstr ""
-
-#: scripts/ui.gd:422
-msgid "Personas"
-msgstr ""
-
-#: scripts/ui.gd:422 scripts/sys/keys.gd:37
-msgid "Historial"
-msgstr ""
-
-#: scripts/ui.gd:437 scripts/ui.gd:548
-msgid "Cerrar"
-msgstr ""
-
-#: scripts/ui.gd:457
-msgid "EDWIN A. ABBOTT  ·  1884"
-msgstr ""
-
-#: scripts/ui.gd:459
-msgid "PLANILANDIA"
-msgstr ""
-
-#: scripts/ui.gd:461
-msgid "Un romance de muchas dimensiones"
-msgstr ""
-
-#: scripts/ui.gd:481 scripts/ui.gd:481
-msgid "Sonido: "
-msgstr ""
-
-#: scripts/ui.gd:481 scripts/ui.gd:481 scripts/ui/settings_panel.gd:53
-msgid "no"
-msgstr ""
-
-#: scripts/ui.gd:481 scripts/ui.gd:481 scripts/ui/settings_panel.gd:53
-msgid "sí"
-msgstr ""
-
-#: scripts/ui.gd:485 scripts/ui.gd:485
-msgid "Ajustes"
-msgstr ""
-
-#: scripts/ui.gd:720
-msgid "PERITO"
-msgstr ""
-
-#: scripts/ui.gd:959 scripts/ui.gd:1286
+#: scripts/ui.gd:1027 scripts/ui.gd:1353
 msgid "toca para continuar  ›"
 msgstr ""
 
-#: scripts/ui.gd:959 scripts/ui.gd:1286
+#: scripts/ui.gd:1027 scripts/ui.gd:1353
 msgid "continuar"
 msgstr ""
 
-#: scripts/ui.gd:960 scripts/ui/letterbox.gd:31
+#: scripts/ui.gd:1028 scripts/ui/letterbox.gd:31
 msgid "mantén"
 msgstr ""
 
-#: scripts/ui.gd:960
+#: scripts/ui.gd:1028
 msgid "saltar"
+msgstr ""
+
+#: scripts/ui.gd:1465
+msgid "Parte I · Este mundo"
+msgstr ""
+
+#: scripts/ui.gd:1465
+msgid "Parte II · Otros mundos"
+msgstr ""
+
+#: scripts/ui.gd:1467
+msgid "Esta sección aún no ha sido escrita. "
+msgstr ""
+
+#: scripts/ui.gd:1468
+msgid "%d de 22 secciones recuperadas"
+msgstr ""
+
+#: scripts/ui.gd:1470
+msgid "Parte I — Este mundo"
+msgstr ""
+
+#: scripts/ui.gd:1471
+msgid "Parte II — Otros mundos"
+msgstr ""
+
+#: scripts/ui.gd:1477
+msgid "Notas al margen"
+msgstr ""
+
+#: scripts/ui.gd:1478
+msgid "Nota al margen"
+msgstr ""
+
+#: scripts/ui.gd:1486 scripts/ui.gd:1487
+msgid "Saber"
+msgstr ""
+
+#: scripts/ui.gd:1487
+msgid "Aún ignoras esto."
+msgstr ""
+
+#: scripts/ui.gd:1488
+msgid "Lo que sabes del mundo"
+msgstr ""
+
+#: scripts/ui.gd:1503
+msgid "Tu figura"
+msgstr ""
+
+#: scripts/ui.gd:1505
+msgid "Un [b]Cuadrado[/b]: cuatro lados iguales, cuatro ángulos rectos. Clase profesional. Tus hijos son Pentágonos; tus nietos, Hexágonos."
+msgstr ""
+
+#: scripts/ui.gd:1505
+msgid "Mujeres (líneas) · Isósceles · Equiláteros · "
+msgstr ""
+
+#: scripts/ui.gd:1505
+msgid "Cuadrados"
+msgstr ""
+
+#: scripts/ui.gd:1505
+msgid "Pentágonos · Hexágonos… · Círculos"
+msgstr ""
+
+#: scripts/ui.gd:1509
+msgid "Lo que llevas"
+msgstr ""
+
+#: scripts/ui.gd:1510 scripts/content/ch_a.gd:666
+msgid "El estilete del calderero"
+msgstr ""
+
+#: scripts/ui.gd:1513
+msgid "PERSONAS"
+msgstr ""
+
+#: scripts/ui.gd:1514
+msgid "Quién te recuerda, y cómo"
+msgstr ""
+
+#: scripts/ui.gd:1526
+msgid "La tabla de analogías"
+msgstr ""
+
+#: scripts/ui.gd:1528
+msgid "Lo que cada mundo ve, y lo que no puede ver. Las casillas se escriben solas, en el momento en que lo vives."
+msgstr ""
+
+#: scripts/ui.gd:1528
+msgid "%d casillas de 29"
+msgstr ""
+
+#: scripts/ui.gd:1531
+msgid "ANALOGÍAS"
+msgstr ""
+
+#: scripts/ui.gd:1597
+msgid "Lo último que se dijo"
+msgstr ""
+
+#: scripts/ui.gd:1598
+msgid "%d intervenciones"
+msgstr ""
+
+#: scripts/ui.gd:1599
+msgid "HISTORIAL"
+msgstr ""
+
+#: scripts/ui.gd:16
+msgid "Lógica"
+msgstr ""
+
+#: scripts/ui.gd:1601
+msgid "Aún no ha hablado nadie."
+msgstr ""
+
+#: scripts/ui.gd:1671
+msgid "Arrastra a la izquierda para moverte · toca para continuar"
+msgstr ""
+
+#: scripts/ui.gd:1672
+msgid "stick izquierdo · {act} interactuar y continuar · {view} vista · {journal} inventario"
+msgstr ""
+
+#: scripts/ui.gd:1673
+msgid "{move} / flechas · {act} interactuar · {advance} continuar · {view} vista · {journal} inventario"
+msgstr ""
+
+#: scripts/ui.gd:1674
+msgid "Una aventura narrativa. Se recomienda sonido."
+msgstr ""
+
+#: scripts/ui.gd:17
+msgid "Decoro"
+msgstr ""
+
+#: scripts/ui.gd:1702
+msgid "¿SEGURO? SE GUARDA POR CAPÍTULOS"
+msgstr ""
+
+#: scripts/ui.gd:18
+msgid "Asombro"
+msgstr ""
+
+#: scripts/ui.gd:19
+msgid "Recelo"
+msgstr ""
+
+#: scripts/ui.gd:378
+msgid "VISTA DEL PLANO"
+msgstr ""
+
+#: scripts/ui.gd:412
+msgid "desliza para ver más respuestas"
+msgstr ""
+
+#: scripts/ui.gd:444
+msgid "Manuscrito"
+msgstr ""
+
+#: scripts/ui.gd:444
+msgid "Saberes"
+msgstr ""
+
+#: scripts/ui.gd:444
+msgid "Analogías"
+msgstr ""
+
+#: scripts/ui.gd:444
+msgid "Personas"
+msgstr ""
+
+#: scripts/ui.gd:444 scripts/sys/keys.gd:37
+msgid "Historial"
+msgstr ""
+
+#: scripts/ui.gd:459 scripts/ui.gd:598
+msgid "Cerrar"
+msgstr ""
+
+#: scripts/ui.gd:479
+msgid "EDWIN A. ABBOTT  ·  1884"
+msgstr ""
+
+#: scripts/ui.gd:481
+msgid "PLANILANDIA"
+msgstr ""
+
+#: scripts/ui.gd:483
+msgid "Un romance de muchas dimensiones"
+msgstr ""
+
+#: scripts/ui.gd:504
+msgid "Sonido: "
+msgstr ""
+
+#: scripts/ui.gd:504 scripts/ui/settings_panel.gd:53
+msgid "no"
+msgstr ""
+
+#: scripts/ui.gd:504 scripts/ui/settings_panel.gd:53
+msgid "sí"
+msgstr ""
+
+#: scripts/ui.gd:508
+msgid "Ajustes"
+msgstr ""
+
+#: scripts/ui.gd:787
+msgid "PERITO"
 msgstr ""
 
 #: scripts/ui/glyphs.gd:10 scripts/ui/glyphs.gd:10

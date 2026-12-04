@@ -4491,63 +4491,63 @@ msgstr "%s  ·  %d min"
 msgid "¿BORRAR LA PARTIDA %d Y EMPEZAR? PULSA OTRA VEZ"
 msgstr "DELETE GAME %d AND START? PRESS AGAIN"
 
-#: scripts/main.gd:179
+#: scripts/main.gd:180
 msgid "Fin de la demostración"
 msgstr "End of the demo"
 
-#: scripts/main.gd:179
+#: scripts/main.gd:180
 msgid "Aquí termina la demostración de *Planilandia*: el Prólogo y la Parte I."
 msgstr "This is the end of the demo of *Flatland*: the Prologue and Part I."
 
-#: scripts/main.gd:180
+#: scripts/main.gd:181
 msgid "En el juego completo, el Cuadrado conoce el tiempo de los colores, el Templo, Linealandia y al Forastero de Espaciolandia, y el Consejo le pregunta hacia dónde cae Arriba."
 msgstr "In the full game, the Square lives through the time of colours, the Temple, Lineland and the Stranger from Spaceland, and the Council asks him which way Upward lies."
 
-#: scripts/main.gd:181
+#: scripts/main.gd:182
 msgid "Si quieres seguirlo, añádelo a tu lista de deseos."
 msgstr "If you want to follow him, add it to your wishlist."
 
-#: scripts/main.gd:234
+#: scripts/main.gd:235
 msgid "Herejía"
 msgstr "Heresy"
 
-#: scripts/main.gd:234
+#: scripts/main.gd:235
 msgid "Cuestionar"
 msgstr "Question"
 
-#: scripts/main.gd:234
+#: scripts/main.gd:235
 msgid "Osadía"
 msgstr "Daring"
 
-#: scripts/main.gd:234
+#: scripts/main.gd:235
 msgid "Atreverse"
 msgstr "Dare"
 
-#: scripts/main.gd:234
+#: scripts/main.gd:235
 msgid "La verdad"
 msgstr "The truth"
 
-#: scripts/main.gd:234
+#: scripts/main.gd:235
 msgid "Apelar"
 msgstr "Appeal"
 
-#: scripts/main.gd:235
+#: scripts/main.gd:236
 msgid "Obedecer"
 msgstr "Obey"
 
-#: scripts/main.gd:235
+#: scripts/main.gd:236
 msgid "Ortodoxia"
 msgstr "Orthodoxy"
 
-#: scripts/main.gd:235
+#: scripts/main.gd:236
 msgid "La mentira"
 msgstr "The lie"
 
-#: scripts/main.gd:235
+#: scripts/main.gd:236
 msgid "Callar"
 msgstr "Keep quiet"
 
-#: scripts/main.gd:235
+#: scripts/main.gd:236
 msgid "Humildad"
 msgstr "Humility"
 
@@ -5207,233 +5207,233 @@ msgstr "Up"
 msgid "Down"
 msgstr "Down"
 
-#: scripts/ui.gd:1398
-msgid "Parte I · Este mundo"
-msgstr "Part I · This world"
-
-#: scripts/ui.gd:1398
-msgid "Parte II · Otros mundos"
-msgstr "Part II · Other worlds"
-
-#: scripts/ui.gd:1400
-msgid "Esta sección aún no ha sido escrita. "
-msgstr "This section has not yet been written. "
-
-#: scripts/ui.gd:1401
-msgid "%d de 22 secciones recuperadas"
-msgstr "%d of 22 sections recovered"
-
-#: scripts/ui.gd:1403
-msgid "Parte I — Este mundo"
-msgstr "Part I — This world"
-
-#: scripts/ui.gd:1404
-msgid "Parte II — Otros mundos"
-msgstr "Part II — Other worlds"
-
-#: scripts/ui.gd:1410
-msgid "Notas al margen"
-msgstr "Notes in the margin"
-
-#: scripts/ui.gd:1411
-msgid "Nota al margen"
-msgstr "Note in the margin"
-
-#: scripts/ui.gd:1419
-msgid "Saber"
-msgstr "Knowledge"
-
-#: scripts/ui.gd:1420
-msgid "Aún ignoras esto."
-msgstr "You don't know this yet."
-
-#: scripts/ui.gd:1421
-msgid "Lo que sabes del mundo"
-msgstr "What you know of the world"
-
-#: scripts/ui.gd:1436
-msgid "Tu figura"
-msgstr "Your figure"
-
-#: scripts/ui.gd:1438
-msgid "Un [b]Cuadrado[/b]: cuatro lados iguales, cuatro ángulos rectos. Clase profesional. Tus hijos son Pentágonos; tus nietos, Hexágonos."
-msgstr "A [b]Square[/b]: four equal sides, four right angles. Professional class. Your sons are Pentagons; your grandsons, Hexagons."
-
-#: scripts/ui.gd:1438
-msgid "Mujeres (líneas) · Isósceles · Equiláteros · "
-msgstr "Women (lines) · Isosceles · Equilaterals · "
-
-#: scripts/ui.gd:1438
-msgid "Cuadrados"
-msgstr "Squares"
-
-#: scripts/ui.gd:1438
-msgid "Pentágonos · Hexágonos… · Círculos"
-msgstr "Pentagons · Hexagons… · Circles"
-
-#: scripts/ui.gd:1442
-msgid "Lo que llevas"
-msgstr "What you carry"
-
-#: scripts/ui.gd:1443
-msgid "El estilete del calderero"
-msgstr "The tinker's stylus"
-
-#: scripts/ui.gd:1446
-msgid "PERSONAS"
-msgstr "PEOPLE"
-
-#: scripts/ui.gd:1447
-msgid "Quién te recuerda, y cómo"
-msgstr "Who remembers you, and how"
-
-#: scripts/ui.gd:1459
-msgid "La tabla de analogías"
-msgstr "The table of analogies"
-
-#: scripts/ui.gd:1461
-msgid "Lo que cada mundo ve, y lo que no puede ver. Las casillas se escriben solas, en el momento en que lo vives."
-msgstr "What each world sees, and what it cannot see. The cells write themselves, at the moment you live it."
-
-#: scripts/ui.gd:1461
-msgid "%d casillas de 29"
-msgstr "%d of 29 cells"
-
-#: scripts/ui.gd:1464
-msgid "ANALOGÍAS"
-msgstr "ANALOGIES"
-
-#: scripts/ui.gd:1530
-msgid "Lo último que se dijo"
-msgstr "The last things said"
-
-#: scripts/ui.gd:1531
-msgid "%d intervenciones"
-msgstr "%d lines"
-
-#: scripts/ui.gd:1532
-msgid "HISTORIAL"
-msgstr "HISTORY"
-
-#: scripts/ui.gd:1534
-msgid "Aún no ha hablado nadie."
-msgstr "No one has spoken yet."
-
-#: scripts/ui.gd:1604
-msgid "Arrastra a la izquierda para moverte · toca para continuar"
-msgstr "Drag on the left to move · tap to continue"
-
-#: scripts/ui.gd:1605
-msgid "stick izquierdo · {act} interactuar y continuar · {view} vista · {journal} inventario"
-msgstr "left stick · {act} interact and continue · {view} view · {journal} inventory"
-
-#: scripts/ui.gd:1606
-msgid "{move} / flechas · {act} interactuar · {advance} continuar · {view} vista · {journal} inventario"
-msgstr "{move} / arrows · {act} interact · {advance} continue · {view} view · {journal} inventory"
-
-#: scripts/ui.gd:1607
-msgid "Una aventura narrativa. Se recomienda sonido."
-msgstr "A narrative adventure. Sound recommended."
-
-#: scripts/ui.gd:1635
-msgid "¿SEGURO? SE GUARDA POR CAPÍTULOS"
-msgstr "SURE? PROGRESS IS SAVED BY CHAPTER"
-
-#: scripts/ui.gd:17
-msgid "Lógica"
-msgstr "Logic"
-
-#: scripts/ui.gd:18
-msgid "Decoro"
-msgstr "Decorum"
-
-#: scripts/ui.gd:19
-msgid "Asombro"
-msgstr "Wonder"
-
-#: scripts/ui.gd:20
-msgid "Recelo"
-msgstr "Misgiving"
-
-#: scripts/ui.gd:356
-msgid "VISTA DEL PLANO"
-msgstr "VIEW OF THE PLANE"
-
-#: scripts/ui.gd:390
-msgid "desliza para ver más respuestas"
-msgstr "swipe to see more answers"
-
-#: scripts/ui.gd:422
-msgid "Manuscrito"
-msgstr "Manuscript"
-
-#: scripts/ui.gd:422
-msgid "Saberes"
-msgstr "Knowledge"
-
-#: scripts/ui.gd:422
-msgid "Analogías"
-msgstr "Analogies"
-
-#: scripts/ui.gd:422
-msgid "Personas"
-msgstr "People"
-
-#: scripts/ui.gd:422
-msgid "Historial"
-msgstr "History"
-
-#: scripts/ui.gd:437
-msgid "Cerrar"
-msgstr "Close"
-
-#: scripts/ui.gd:457
-msgid "EDWIN A. ABBOTT  ·  1884"
-msgstr "EDWIN A. ABBOTT  ·  1884"
-
-#: scripts/ui.gd:459
-msgid "PLANILANDIA"
-msgstr "FLATLAND"
-
-#: scripts/ui.gd:461
-msgid "Un romance de muchas dimensiones"
-msgstr "A romance of many dimensions"
-
-#: scripts/ui.gd:481
-msgid "Sonido: "
-msgstr "Sound: "
-
-#: scripts/ui.gd:481
-msgid "no"
-msgstr "no"
-
-#: scripts/ui.gd:481
-msgid "sí"
-msgstr "yes"
-
-#: scripts/ui.gd:485
-msgid "Ajustes"
-msgstr "Settings"
-
-#: scripts/ui.gd:720
-msgid "PERITO"
-msgstr "EXPERT"
-
-#: scripts/ui.gd:959
+#: scripts/ui.gd:1027
 msgid "toca para continuar  ›"
 msgstr "tap to continue  ›"
 
-#: scripts/ui.gd:959
+#: scripts/ui.gd:1027
 msgid "continuar"
 msgstr "continue"
 
-#: scripts/ui.gd:960
+#: scripts/ui.gd:1028
 msgid "mantén"
 msgstr "hold"
 
-#: scripts/ui.gd:960
+#: scripts/ui.gd:1028
 msgid "saltar"
 msgstr "skip"
+
+#: scripts/ui.gd:1465
+msgid "Parte I · Este mundo"
+msgstr "Part I · This world"
+
+#: scripts/ui.gd:1465
+msgid "Parte II · Otros mundos"
+msgstr "Part II · Other worlds"
+
+#: scripts/ui.gd:1467
+msgid "Esta sección aún no ha sido escrita. "
+msgstr "This section has not yet been written. "
+
+#: scripts/ui.gd:1468
+msgid "%d de 22 secciones recuperadas"
+msgstr "%d of 22 sections recovered"
+
+#: scripts/ui.gd:1470
+msgid "Parte I — Este mundo"
+msgstr "Part I — This world"
+
+#: scripts/ui.gd:1471
+msgid "Parte II — Otros mundos"
+msgstr "Part II — Other worlds"
+
+#: scripts/ui.gd:1477
+msgid "Notas al margen"
+msgstr "Notes in the margin"
+
+#: scripts/ui.gd:1478
+msgid "Nota al margen"
+msgstr "Note in the margin"
+
+#: scripts/ui.gd:1486
+msgid "Saber"
+msgstr "Knowledge"
+
+#: scripts/ui.gd:1487
+msgid "Aún ignoras esto."
+msgstr "You don't know this yet."
+
+#: scripts/ui.gd:1488
+msgid "Lo que sabes del mundo"
+msgstr "What you know of the world"
+
+#: scripts/ui.gd:1503
+msgid "Tu figura"
+msgstr "Your figure"
+
+#: scripts/ui.gd:1505
+msgid "Un [b]Cuadrado[/b]: cuatro lados iguales, cuatro ángulos rectos. Clase profesional. Tus hijos son Pentágonos; tus nietos, Hexágonos."
+msgstr "A [b]Square[/b]: four equal sides, four right angles. Professional class. Your sons are Pentagons; your grandsons, Hexagons."
+
+#: scripts/ui.gd:1505
+msgid "Mujeres (líneas) · Isósceles · Equiláteros · "
+msgstr "Women (lines) · Isosceles · Equilaterals · "
+
+#: scripts/ui.gd:1505
+msgid "Cuadrados"
+msgstr "Squares"
+
+#: scripts/ui.gd:1505
+msgid "Pentágonos · Hexágonos… · Círculos"
+msgstr "Pentagons · Hexagons… · Circles"
+
+#: scripts/ui.gd:1509
+msgid "Lo que llevas"
+msgstr "What you carry"
+
+#: scripts/ui.gd:1510
+msgid "El estilete del calderero"
+msgstr "The tinker's stylus"
+
+#: scripts/ui.gd:1513
+msgid "PERSONAS"
+msgstr "PEOPLE"
+
+#: scripts/ui.gd:1514
+msgid "Quién te recuerda, y cómo"
+msgstr "Who remembers you, and how"
+
+#: scripts/ui.gd:1526
+msgid "La tabla de analogías"
+msgstr "The table of analogies"
+
+#: scripts/ui.gd:1528
+msgid "Lo que cada mundo ve, y lo que no puede ver. Las casillas se escriben solas, en el momento en que lo vives."
+msgstr "What each world sees, and what it cannot see. The cells write themselves, at the moment you live it."
+
+#: scripts/ui.gd:1528
+msgid "%d casillas de 29"
+msgstr "%d of 29 cells"
+
+#: scripts/ui.gd:1531
+msgid "ANALOGÍAS"
+msgstr "ANALOGIES"
+
+#: scripts/ui.gd:1597
+msgid "Lo último que se dijo"
+msgstr "The last things said"
+
+#: scripts/ui.gd:1598
+msgid "%d intervenciones"
+msgstr "%d lines"
+
+#: scripts/ui.gd:1599
+msgid "HISTORIAL"
+msgstr "HISTORY"
+
+#: scripts/ui.gd:16
+msgid "Lógica"
+msgstr "Logic"
+
+#: scripts/ui.gd:1601
+msgid "Aún no ha hablado nadie."
+msgstr "No one has spoken yet."
+
+#: scripts/ui.gd:1671
+msgid "Arrastra a la izquierda para moverte · toca para continuar"
+msgstr "Drag on the left to move · tap to continue"
+
+#: scripts/ui.gd:1672
+msgid "stick izquierdo · {act} interactuar y continuar · {view} vista · {journal} inventario"
+msgstr "left stick · {act} interact and continue · {view} view · {journal} inventory"
+
+#: scripts/ui.gd:1673
+msgid "{move} / flechas · {act} interactuar · {advance} continuar · {view} vista · {journal} inventario"
+msgstr "{move} / arrows · {act} interact · {advance} continue · {view} view · {journal} inventory"
+
+#: scripts/ui.gd:1674
+msgid "Una aventura narrativa. Se recomienda sonido."
+msgstr "A narrative adventure. Sound recommended."
+
+#: scripts/ui.gd:17
+msgid "Decoro"
+msgstr "Decorum"
+
+#: scripts/ui.gd:1702
+msgid "¿SEGURO? SE GUARDA POR CAPÍTULOS"
+msgstr "SURE? PROGRESS IS SAVED BY CHAPTER"
+
+#: scripts/ui.gd:18
+msgid "Asombro"
+msgstr "Wonder"
+
+#: scripts/ui.gd:19
+msgid "Recelo"
+msgstr "Misgiving"
+
+#: scripts/ui.gd:378
+msgid "VISTA DEL PLANO"
+msgstr "VIEW OF THE PLANE"
+
+#: scripts/ui.gd:412
+msgid "desliza para ver más respuestas"
+msgstr "swipe to see more answers"
+
+#: scripts/ui.gd:444
+msgid "Manuscrito"
+msgstr "Manuscript"
+
+#: scripts/ui.gd:444
+msgid "Saberes"
+msgstr "Knowledge"
+
+#: scripts/ui.gd:444
+msgid "Analogías"
+msgstr "Analogies"
+
+#: scripts/ui.gd:444
+msgid "Personas"
+msgstr "People"
+
+#: scripts/ui.gd:444
+msgid "Historial"
+msgstr "History"
+
+#: scripts/ui.gd:459
+msgid "Cerrar"
+msgstr "Close"
+
+#: scripts/ui.gd:479
+msgid "EDWIN A. ABBOTT  ·  1884"
+msgstr "EDWIN A. ABBOTT  ·  1884"
+
+#: scripts/ui.gd:481
+msgid "PLANILANDIA"
+msgstr "FLATLAND"
+
+#: scripts/ui.gd:483
+msgid "Un romance de muchas dimensiones"
+msgstr "A romance of many dimensions"
+
+#: scripts/ui.gd:504
+msgid "Sonido: "
+msgstr "Sound: "
+
+#: scripts/ui.gd:504
+msgid "no"
+msgstr "no"
+
+#: scripts/ui.gd:504
+msgid "sí"
+msgstr "yes"
+
+#: scripts/ui.gd:508
+msgid "Ajustes"
+msgstr "Settings"
+
+#: scripts/ui.gd:787
+msgid "PERITO"
+msgstr "EXPERT"
 
 #: scripts/ui/glyphs.gd:10
 msgid "Cruz"
